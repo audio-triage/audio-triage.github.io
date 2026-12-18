@@ -86,7 +86,6 @@ h1 .grad{background:linear-gradient(95deg,#1d4ed8 10%,#0f766e 55%,#15803d 90%);-
 .btn:hover{text-decoration:none;transform:translateY(-1px);box-shadow:var(--shadow);border-color:var(--ink)}
 .btn svg{width:17px;height:17px}
 .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
-.btn.off{color:var(--faint);background:#fafbfc;border-style:dashed;pointer-events:none}
 .teaser{max-width:1000px;margin:46px auto 0;padding:0 24px}
 .frame{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-lg);padding:clamp(14px,2.4vw,26px)}
 .cap{margin:14px auto 0;max-width:70ch;font-size:14.5px;line-height:1.55;color:var(--mute);text-align:center;text-wrap:pretty}
@@ -191,7 +190,8 @@ table.res tr.grp .gl{position:sticky;left:8px}
 @media (max-width:560px){
   section{padding:60px 0}
   .hero-end{height:52px}
-  .btn.off{display:none}
+  .cta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:340px;margin-left:auto;margin-right:auto}
+  .cta .btn{justify-content:center}
   .teaser{padding:0}
   .teaser .frame{border-radius:0;border-left:0;border-right:0;padding:12px 8px}
   .teaser .cap{padding:0 20px}
@@ -406,7 +406,7 @@ details.moretables > div:first-of-type{margin-top:6px !important;}
    <b>Triage</b> cuts audio tokens on this prediction, before the language model runs.</p>
   <div class="cta">
    <a class="btn primary" href="https://openreview.net/pdf?id=1DvvJkCmz2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Paper</a>
-   <span class="btn off" aria-disabled="true" title="The code will be linked here when it is released"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Code (coming soon)</span>
+   <a class="btn" href="https://github.com/kyoungjunpark/triage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Code</a>
    <a class="btn" href="#demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h2.5M8 6v12M12 3v18M16 8v8M20.5 12H22"/></svg>Listen</a>
    <a class="btn" href="#cite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h4v4c0 3-1.5 5-4 6M14 7h4v4c0 3-1.5 5-4 6"/></svg>BibTeX</a>
   </div>
