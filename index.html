@@ -67,14 +67,14 @@ h2{font-size:clamp(28px,3.6vw,42px);line-height:1.12;margin-top:10px;font-weight
 @media (max-width:820px){#navlinks{display:none}.navpill{margin-left:auto}}
 
 /* hero */
-.hero{position:relative;text-align:center;padding:92px 0 0;overflow:hidden;isolation:isolate}
+.hero{position:relative;text-align:center;padding:60px 0 0;overflow:hidden;isolation:isolate}
 .hero:before{content:"";position:absolute;z-index:-1;left:50%;top:-180px;width:1400px;height:760px;transform:translateX(-50%);
   background:radial-gradient(closest-side at 32% 42%,rgba(29,78,216,.13),transparent 72%),
              radial-gradient(closest-side at 70% 34%,rgba(21,128,61,.12),transparent 70%)}
 .venue{display:inline-flex;align-items:center;gap:9px;padding:6px 15px 6px 12px;border-radius:999px;background:#fff;
   border:1px solid var(--line);box-shadow:var(--shadow);font-size:13px;font-weight:700;letter-spacing:.07em;color:var(--ink)}
 .venue i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
-h1{max-width:1000px;margin:26px auto 0;font-size:clamp(36px,5.7vw,66px);line-height:1.05;letter-spacing:-.038em;font-weight:820;text-wrap:balance}
+h1{max-width:1000px;margin:26px auto 0;font-size:clamp(34px,5vw,58px);line-height:1.05;letter-spacing:-.038em;font-weight:820;text-wrap:balance}
 h1 .grad{background:linear-gradient(95deg,#1d4ed8 10%,#0f766e 55%,#15803d 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .authors{margin:30px 0 0;font-size:clamp(16px,1.9vw,18.5px);font-weight:620;color:var(--ink)}
 .authors .au+.au:before{content:"·";margin:0 .6em;color:var(--line-2);font-weight:400}
@@ -87,7 +87,7 @@ h1 .grad{background:linear-gradient(95deg,#1d4ed8 10%,#0f766e 55%,#15803d 90%);-
 .btn svg{width:17px;height:17px}
 .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
 .btn.off{color:var(--faint);background:#fafbfc;border-style:dashed;pointer-events:none}
-.teaser{max-width:1000px;margin:64px auto 0;padding:0 24px}
+.teaser{max-width:1000px;margin:46px auto 0;padding:0 24px}
 .frame{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-lg);padding:clamp(14px,2.4vw,26px)}
 .cap{margin:14px auto 0;max-width:70ch;font-size:14.5px;line-height:1.55;color:var(--mute);text-align:center;text-wrap:pretty}
 .cap b{color:var(--ink-2);font-weight:650}
@@ -107,7 +107,7 @@ h1 .grad{background:linear-gradient(95deg,#1d4ed8 10%,#0f766e 55%,#15803d 90%);-
 .big{display:flex;flex-direction:column;align-items:flex-start}
 .big b{font-size:clamp(30px,3.4vw,40px);line-height:1.05;letter-spacing:-.03em;font-weight:800;color:var(--ink)}
 .big>span{margin-top:8px;font-size:15px;line-height:1.5;color:var(--ink-2)}
-.big small{margin-top:6px;font-size:13px;line-height:1.45;color:var(--faint)}
+.big small{margin-top:6px;font-size:13px;line-height:1.45;color:var(--mute);text-wrap:balance}
 .big b{white-space:nowrap}
 .big b .u{font-style:normal;font-size:.45em;font-weight:650;letter-spacing:0;color:var(--mute)}
 .big b .ar{font-size:.6em;font-weight:700;color:var(--mute);margin:0 .2em;vertical-align:.28em}
@@ -140,7 +140,7 @@ h1 .grad{background:linear-gradient(95deg,#1d4ed8 10%,#0f766e 55%,#15803d 90%);-
 .scale em{font-style:normal}
 .scale.low em:first-child,.scale.high em:last-child{color:var(--green)}
 .scale.low em:last-child,.scale.high em:first-child{color:#c2410c}
-.note2{margin:26px auto 0;text-align:center;font-size:15.5px;color:var(--mute);max-width:70ch}
+.note2{margin:26px auto 0;text-align:center;font-size:15.5px;color:var(--mute);max-width:92ch}
 .note2 b{color:var(--ink)}
 details.moretables{margin-top:34px;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:6px 22px}
 details.moretables summary{cursor:pointer;list-style:none;padding:14px 0;font-weight:650;color:var(--ink);display:flex;align-items:center;gap:10px}
@@ -156,7 +156,7 @@ table.res td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line
 table.res tr.grp td{font-size:12.5px;font-weight:700;color:var(--ink);background:var(--bg-alt);text-align:left;letter-spacing:.01em}
 table.res td.ref{color:var(--faint)}
 table.res td.op{color:var(--faint)}
-table.res td.ours{background:var(--blue-soft);color:var(--blue-d)}
+table.res td.ours{background:#e6eeff;color:var(--blue-d)}
 table.res .sep{border-left:1px solid var(--line)}
 table.res b{font-weight:750;color:var(--ink)}
 table.res td.ours b{color:var(--blue-d)}
@@ -173,6 +173,36 @@ table.res td.ours b{color:var(--blue-d)}
 #demo .dcap small{display:block;margin-top:6px;font-size:12.5px}
 #demo .dcap a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 #demo .tiny{text-align:center;font-size:12.5px;color:var(--faint);margin-top:14px}
+table.res th.ours{background:#dce6ff;color:var(--blue-d);font-weight:750;box-shadow:inset 0 3px 0 var(--blue)}
+table.res th.ours.sep,table.res td.ours.sep{border-left:2px solid #bfd1fb}
+#demo .barm.base{background:var(--orange)}
+.bar.ours{background:#eef3ff;border-radius:10px;padding:6px 8px;margin:0 -8px}
+table.res th:last-child,table.res td:last-child{padding-right:14px}
+table.res th .thsub{display:block;font-size:10.5px;font-weight:600;letter-spacing:0;color:#5b77c9;margin-top:1px}
+table.res tr:not(.grp)>:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 0 var(--line)}
+table.res tr.grp .gl{position:sticky;left:8px}
+#mcqcases .tr{-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent)}
+#mcqcases .tr.end{-webkit-mask-image:none;mask-image:none}
+.lb{position:fixed;inset:0;z-index:100;background:rgba(15,23,42,.9);display:flex;align-items:center;overflow:auto;-webkit-overflow-scrolling:touch;cursor:zoom-out}
+.lb[hidden]{display:none}
+.lb .lbs{margin:auto;padding:60px 16px 28px}
+.lb img{display:block;max-width:none;height:auto;background:#fff;border-radius:10px;cursor:default}
+.lbx{position:fixed;top:12px;right:12px;width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:var(--ink);font:400 26px/42px var(--f-sans);cursor:pointer}
+@media (max-width:560px){
+  section{padding:60px 0}
+  .hero-end{height:52px}
+  .btn.off{display:none}
+  .teaser{padding:0}
+  .teaser .frame{border-radius:0;border-left:0;border-right:0;padding:12px 8px}
+  .teaser .cap{padding:0 20px}
+  pre.bib{white-space:pre-wrap;word-break:break-word;padding-top:58px}
+}
+@media (max-width:480px){
+  #demo .case .switch button{padding:7px 11px;font-size:13.5px}
+  .chips{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:6px;align-items:stretch}
+  .chips .chip{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:6px 8px}
+  .chips .chip span{font-size:.7rem}
+}
 .chiplab{align-self:center;font-size:12px;font-weight:720;letter-spacing:.08em;color:var(--mute);margin-right:2px}
 .figcap{margin:12px 0 0;font-size:13px;line-height:1.5;color:var(--faint)}
 .shead .sub,.cap,.note2,#demo .dcap,.figcap,.card h3{text-wrap:balance}
@@ -181,14 +211,16 @@ table.res td.ours b{color:var(--blue-d)}
 .cnav .dots button{position:relative}
 .cnav .dots button::after{content:"";position:absolute;inset:-10px -4px}
 .sx{position:relative}
-.card .sx{margin:22px -6px 0}
-.card .sx>.fig.scrollx{margin:0}
+.card .zw{margin:22px -6px 0}
+.card .zw>.fig{margin:0}
+.zw{position:relative}
+.zoomable{cursor:zoom-in}
 .bibwrap .copy{z-index:2}
-.sx .hint{display:none}
+.sx .hint,.zw .hint{display:none}
 @media (max-width:700px){
   .sx::after{content:"";position:absolute;top:1px;bottom:1px;right:1px;width:46px;pointer-events:none;border-radius:0 var(--r) var(--r) 0;
     background:linear-gradient(90deg,rgba(255,255,255,0),#fff 85%);transition:opacity .2s}
-  .sx .hint{display:block;position:absolute;right:10px;bottom:10px;font-size:11.5px;font-weight:650;color:var(--mute);background:rgba(255,255,255,.94);
+  .sx .hint,.zw .hint{display:block;position:absolute;right:10px;bottom:10px;font-size:11.5px;font-weight:650;color:var(--mute);background:rgba(255,255,255,.94);
     border:1px solid var(--line);border-radius:999px;padding:2px 9px;pointer-events:none;transition:opacity .2s}
   .sx.end::after,.sx.end .hint{opacity:0}
   .sx.dark::after{background:linear-gradient(90deg,rgba(15,23,42,0),#0f172a 85%)}
@@ -212,7 +244,7 @@ pre.bib{margin:0;background:#0f172a;color:#e2e8f0;border-radius:var(--r);padding
 .card.wide{margin-top:24px}
 .card.wide .fig{margin-top:22px}
 .teaser{max-width:940px}
-@media (max-width:700px){.scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch}.scrollx img{min-width:760px}.mini{grid-template-columns:1fr;gap:4px}}
+@media (max-width:700px){.scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch}.mini{grid-template-columns:1fr;gap:4px}}
 @media (max-width:560px){.bar{grid-template-columns:96px minmax(0,1fr) 44px;gap:10px;font-size:14px}}
 details.more{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}
 details.more summary{cursor:pointer;list-style:none;padding:10px 0;font-size:14.5px;font-weight:650;color:var(--blue-d);display:flex;align-items:center;gap:8px}
@@ -378,8 +410,8 @@ details.moretables > div:first-of-type{margin-top:6px !important;}
   </div>
  </div>
  <div class="teaser">
-  <div class="frame"><img src="assets/panel1_prior.png" width="1506" height="724"
-    alt="Attention measured in the language model and the prior's prediction from the encoder output, over a 21-second LibriSpeech clip. The two curves rise and fall together, with Spearman rho 0.65 on this clip."></div>
+  <div class="zw"><div class="frame"><img class="zoomable" src="assets/panel1_prior.png" width="1506" height="724"
+    alt="Attention measured in the language model and the prior's prediction from the encoder output, over a 21-second LibriSpeech clip. The two curves rise and fall together, with Spearman rho 0.65 on this clip."></div><span class="hint">tap to enlarge</span></div>
   <p class="cap"><span class="nw">Qwen3-Omni-30B</span>, held-out LibriSpeech clip with the median rank correlation ρ.</p>
  </div>
  <div class="hero-end"></div>
@@ -396,7 +428,7 @@ details.moretables > div:first-of-type{margin-top:6px !important;}
     <span class="k red">The problem</span>
     <h3>Audio is not ready to prune at layer 2</h3>
     <p>Where image pruning often cuts, audio tokens still draw heavy attention and are far from their final ranking.</p>
-    <div class="fig"><img src="assets/panel2_prunable.png" width="1281" height="712" loading="lazy"
+    <div class="fig"><img class="zoomable" src="assets/panel2_prunable.png" width="1281" height="712" loading="lazy"
       alt="Attention mass at layer 2 against how well layer-2 attention ranks tokens. Image and video sit in the prunable region, audio in the not-yet-prunable region."></div>
    </div>
    <div class="card finding">
@@ -404,19 +436,19 @@ details.moretables > div:first-of-type{margin-top:6px !important;}
     <h3>The encoder output already predicts it</h3>
     <p>A linear map, the prior, predicts the language model's attention ranking before the model runs.</p>
     <div class="minis">
-     <div class="mini"><b>ρ&nbsp;≥&nbsp;.69</b><span>on 11 of 13 audio language models</span></div>
+     <div class="mini"><b>ρ&nbsp;≥&nbsp;.69</b><span>averaged over clips, on 11 of 13 audio language models</span></div>
      <div class="mini"><b>0 labels</b><span>fitted on unlabelled clips</span></div>
      <div class="mini"><b>Seconds</b><span>to fit on a CPU, one prior per model</span></div>
     </div>
    </div>
   </div>
   <div class="card wide">
-   <span class="k mute">The alternatives</span>
+   <span class="k orange">The alternatives</span>
    <h3>Signals used by existing methods miss it</h3>
    <p>Acoustic energy, self-information and encoder attention reach at most |ρ|&nbsp;=&nbsp;.31 on seven models. The state norm is stronger on five of them, but its sign flips on the other two.</p>
-   <div class="sx"><div class="fig scrollx"><img src="assets/panel3_signals.png" width="2078" height="426" loading="lazy"
-     alt="Language-model attention against five signals on Qwen3-Omni-30B. The prior correlates at rho 0.68, encoder self-attention at 0.30, acoustic energy at 0.17, state norm at minus 0.33 and self-information at minus 0.15."></div><span class="hint">swipe &rarr;</span></div>
-   <p class="figcap"><span class="nw">Qwen3-Omni-30B</span>, held-out LibriSpeech tokens.</p>
+   <div class="zw"><div class="fig"><img class="zoomable" src="assets/panel3_signals.png" width="2078" height="426" loading="lazy"
+     alt="Language-model attention against five signals on Qwen3-Omni-30B. The prior correlates at rho 0.68, encoder self-attention at 0.30, acoustic energy at 0.17, state norm at minus 0.33 and self-information at minus 0.15."></div><span class="hint">tap to enlarge</span></div>
+   <p class="figcap"><span class="nw">Qwen3-Omni-30B</span>, ρ pooled over held-out LibriSpeech tokens.</p>
   </div>
  </div>
 </section>
@@ -428,8 +460,8 @@ details.moretables > div:first-of-type{margin-top:6px !important;}
    <h2>Two cuts, one prior, nothing retrained</h2>
    <p class="sub">Triage cuts audio tokens on the prior before the language model runs, then cuts again at layer&nbsp;2.</p>
   </div>
-  <div class="sx methodsx"><div class="frame methodfig scrollx"><img src="assets/fig_pipeline.png" width="2197" height="507" loading="lazy"
-    alt="The Triage pipeline. The prior scores the encoder's audio tokens. Stage 1 cuts them before the language model, and Stage 2 cuts again at layer 2 using the attention observed there."></div><span class="hint">swipe &rarr;</span></div>
+  <div class="zw"><div class="frame methodfig"><img class="zoomable" src="assets/fig_pipeline.png" width="2197" height="507" loading="lazy"
+    alt="The Triage pipeline. The prior scores the encoder's audio tokens. Stage 1 cuts them before the language model, and Stage 2 cuts again at layer 2 using the attention observed there."></div><span class="hint">tap to enlarge</span></div>
   <div class="grid3">
    <div class="card stripe" style="--c:var(--green)">
     <span class="k green">Stage 1</span>
@@ -459,18 +491,18 @@ details.moretables > div:first-of-type{margin-top:6px !important;}
   </div>
   <div class="grid2">
    <div class="card cmp">
-    <span class="k blue">Transcription</span>
+    <span class="k blue">Transcription · aggressive budget</span>
     <h3><span class="nw">Qwen3-Omni-30B</span> on LibriSpeech</h3>
-    <div class="meta"><span>2× compression</span> · <span>word error rate, lower is better</span></div>
+    <div class="meta"><span>2× compression</span> · <span>word error rate</span></div>
     <div class="bars"><div class="bar ref"><span class="lab">Full audio</span><span class="track"><i style="width:7.0%"></i></span><span class="val">.014</span></div>
 <div class="bar base"><span class="lab">DART<em>strongest baseline</em></span><span class="track"><i style="width:87.5%"></i></span><span class="val">.175</span></div>
 <div class="bar ours"><span class="lab">Triage</span><span class="track"><i style="width:15.0%"></i></span><span class="val">.030</span></div>
 <div class="bar axis"><span class="lab"></span><span class="scale low"><em>&larr; better</em><em>worse &rarr;</em></span><span class="val"></span></div></div>
    </div>
    <div class="card cmp">
-    <span class="k blue">Multiple choice</span>
+    <span class="k blue">Multiple choice · aggressive budget</span>
     <h3><span class="nw">Qwen2.5-Omni-3B</span> on DREAM</h3>
-    <div class="meta"><span>10× compression</span> · <span>accuracy, higher is better</span></div>
+    <div class="meta"><span>10× compression</span> · <span>accuracy</span></div>
     <div class="bars"><div class="bar ref"><span class="lab">Full audio</span><span class="track"><i style="width:87.4%"></i></span><span class="val">.874</span></div>
 <div class="bar base"><span class="lab">FastV<em>strongest baseline</em></span><span class="track"><i style="width:64.3%"></i></span><span class="val">.643</span></div>
 <div class="bar ours"><span class="lab">Triage</span><span class="track"><i style="width:75.5%"></i></span><span class="val">.755</span></div>
@@ -480,124 +512,124 @@ details.moretables > div:first-of-type{margin-top:6px !important;}
   <div class="grid4 facts">
    <div class="card big"><b>12 / 12</b><span><span class="nw">model–benchmark</span> pairs with lower WER than DART</span><small>transcription, aggressive budget, median .138 lower</small></div>
    <div class="card big"><b>12 / 12</b><span><span class="nw">model–benchmark</span> pairs more accurate than DART</span><small>multiple choice, aggressive budget, +.07 mean accuracy</small></div>
-   <div class="card big"><b>6.9×</b><span>concurrent <span class="nw">5-minute</span> streams per A100, vs full audio</span><small><span class="nw">Qwen2.5-Omni-3B</span> at its most compressive point</small></div>
-   <div class="card big"><b>21.8<span class="ar">&rarr;</span>62<i class="u"> min</i></b><span>of audio in the context window</span><small><span class="nw">Qwen2.5-Omni-3B</span>, with a 2.86× cut</small></div>
+   <div class="card big"><b>6.9×</b><span>concurrent <span class="nw">5-minute</span> streams per A100, vs full audio</span><small><span class="nw">Qwen2.5-Omni-3B</span> at 10× compression</small></div>
+   <div class="card big"><b>21.8<span class="ar">&rarr;</span>62<i class="u"> min</i></b><span>of audio in the context window</span><small><span class="nw">Qwen2.5-Omni-3B</span>, 2.86× cut</small></div>
   </div>
-  <p class="note2">At the conservative budget, the median cost is <b>.03</b> accuracy and <b>.011</b> WER.</p>
+  <p class="note2">At the conservative budget, the median cost against full audio is <b>.03</b> accuracy and <b>.011</b> WER.</p>
   <details class="moretables">
    <summary>Per-model results (Table 2)</summary>
   <div class="rv">
-   <h3 class="sub" style="margin-bottom:10px;">Transcription, aggressive budget: word error rate, lower is&nbsp;better</h3>
-   <div class="tscroll">
+   <h3 class="sub" style="margin-bottom:10px;">Transcription, aggressive budget (WER)</h3>
+   <div class="sx tsx"><div class="tscroll scrollx">
     <table class="res">
      <thead><tr>
-      <th style="min-width:118px;">Benchmark</th><th>full audio</th><th>compression</th><th class="sep">pooling</th><th>energy VAD</th><th>random</th><th>DART</th><th class="sep">FastV<sub>N</sub></th><th>HeadRouter<sub>N</sub></th><th class="sep">Triage</th>
+      <th style="min-width:118px;">Benchmark</th><th>full audio</th><th>compression</th><th class="sep">pooling</th><th>energy VAD</th><th>random</th><th>DART</th><th class="sep">FastV</th><th>HeadRouter</th><th class="sep ours">Triage</th>
      </tr></thead>
      <tbody>
-      <tr class="grp"><td colspan="10"><span class="nw">Qwen2.5-Omni-3B</span></td></tr>
-      <tr><td>LibriSpeech</td><td class="ref">.022</td><td class="op">2.00&times;</td><td class="sep">.195</td><td>.167</td><td>.382</td><td>.126</td><td class="sep">.064</td><td>.038</td><td class="ours sep"><b>.027</b></td></tr>
+      <tr class="grp"><td colspan="10"><span class="gl"><span class="nw">Qwen2.5-Omni-3B</span></span></td></tr>
+      <tr><td>LibriSpeech</td><td class="ref">.022</td><td class="op">2&times;</td><td class="sep">.195</td><td>.167</td><td>.382</td><td>.126</td><td class="sep">.064</td><td>.038</td><td class="ours sep"><b>.027</b></td></tr>
       <tr><td>FLEURS</td><td class="ref">.054</td><td class="op">1.18&times;</td><td class="sep">.093</td><td>.056</td><td>.069</td><td>.055</td><td class="sep">.055</td><td><b>.054</b></td><td class="ours sep"><b>.054</b></td></tr>
       <tr><td>TEDLIUM</td><td class="ref">.048</td><td class="op">1.67&times;</td><td class="sep">.122</td><td>.092</td><td>.233</td><td>.078</td><td class="sep">.076</td><td><b>.052</b></td><td class="ours sep">.054</td></tr>
-      <tr class="grp"><td colspan="10"><span class="nw">Qwen3-Omni-30B</span></td></tr>
-      <tr><td>LibriSpeech</td><td class="ref">.014</td><td class="op">2.00&times;</td><td class="sep">.180</td><td>.188</td><td>.438</td><td>.175</td><td class="sep">.214</td><td>.262</td><td class="ours sep"><b>.030</b></td></tr>
-      <tr><td>FLEURS</td><td class="ref">.031</td><td class="op">2.00&times;</td><td class="sep">.154</td><td>.163</td><td>.407</td><td>.141</td><td class="sep">.219</td><td>.157</td><td class="ours sep"><b>.045</b></td></tr>
-      <tr><td>TEDLIUM</td><td class="ref">.025</td><td class="op">2.00&times;</td><td class="sep">.143</td><td>.158</td><td>.392</td><td>.121</td><td class="sep">.212</td><td>.172</td><td class="ours sep"><b>.046</b></td></tr>
-      <tr class="grp"><td colspan="10">Voxtral</td></tr>
-      <tr><td>LibriSpeech</td><td class="ref">.022</td><td class="op">2.00&times;</td><td class="sep"><b>.137</b></td><td>.417</td><td>.506</td><td>.433</td><td class="sep">.727</td><td>.819</td><td class="ours sep">.186</td></tr>
-      <tr><td>FLEURS</td><td class="ref">.042</td><td class="op">2.50&times;</td><td class="sep">.327</td><td>.491</td><td>.613</td><td>.500</td><td class="sep">.683</td><td>.708</td><td class="ours sep"><b>.210</b></td></tr>
+      <tr class="grp"><td colspan="10"><span class="gl"><span class="nw">Qwen3-Omni-30B</span></span></td></tr>
+      <tr><td>LibriSpeech</td><td class="ref">.014</td><td class="op">2&times;</td><td class="sep">.180</td><td>.188</td><td>.438</td><td>.175</td><td class="sep">.214</td><td>.262</td><td class="ours sep"><b>.030</b></td></tr>
+      <tr><td>FLEURS</td><td class="ref">.031</td><td class="op">2&times;</td><td class="sep">.154</td><td>.163</td><td>.407</td><td>.141</td><td class="sep">.219</td><td>.157</td><td class="ours sep"><b>.045</b></td></tr>
+      <tr><td>TEDLIUM</td><td class="ref">.025</td><td class="op">2&times;</td><td class="sep">.143</td><td>.158</td><td>.392</td><td>.121</td><td class="sep">.212</td><td>.172</td><td class="ours sep"><b>.046</b></td></tr>
+      <tr class="grp"><td colspan="10"><span class="gl">Voxtral</span></td></tr>
+      <tr><td>LibriSpeech</td><td class="ref">.022</td><td class="op">2&times;</td><td class="sep"><b>.137</b></td><td>.417</td><td>.506</td><td>.433</td><td class="sep">.727</td><td>.819</td><td class="ours sep">.186</td></tr>
+      <tr><td>FLEURS</td><td class="ref">.042</td><td class="op">2.5&times;</td><td class="sep">.327</td><td>.491</td><td>.613</td><td>.500</td><td class="sep">.683</td><td>.708</td><td class="ours sep"><b>.210</b></td></tr>
       <tr><td>TEDLIUM</td><td class="ref">.080</td><td class="op">1.67&times;</td><td class="sep">.199</td><td>.180</td><td>.348</td><td>.266</td><td class="sep">.126</td><td><b>.080</b></td><td class="ours sep">.135</td></tr>
-      <tr class="grp"><td colspan="10">Phi-4</td></tr>
-      <tr><td>LibriSpeech</td><td class="ref">.022</td><td class="op">2.50&times;</td><td class="sep">.273</td><td>.375</td><td>.534</td><td>.542</td><td class="sep">.399</td><td>.618</td><td class="ours sep"><b>.197</b></td></tr>
-      <tr><td>FLEURS</td><td class="ref">.048</td><td class="op">2.50&times;</td><td class="sep">.273</td><td>.338</td><td>.494</td><td>.448</td><td class="sep">.306</td><td>.435</td><td class="ours sep"><b>.162</b></td></tr>
-      <tr><td>TEDLIUM</td><td class="ref">.075</td><td class="op">2.00&times;</td><td class="sep"><b>.115</b></td><td>.281</td><td>.441</td><td>.491</td><td class="sep">.274</td><td>.251</td><td class="ours sep">.175</td></tr>
+      <tr class="grp"><td colspan="10"><span class="gl">Phi-4</span></td></tr>
+      <tr><td>LibriSpeech</td><td class="ref">.022</td><td class="op">2.5&times;</td><td class="sep">.273</td><td>.375</td><td>.534</td><td>.542</td><td class="sep">.399</td><td>.618</td><td class="ours sep"><b>.197</b></td></tr>
+      <tr><td>FLEURS</td><td class="ref">.048</td><td class="op">2.5&times;</td><td class="sep">.273</td><td>.338</td><td>.494</td><td>.448</td><td class="sep">.306</td><td>.435</td><td class="ours sep"><b>.162</b></td></tr>
+      <tr><td>TEDLIUM</td><td class="ref">.075</td><td class="op">2&times;</td><td class="sep"><b>.115</b></td><td>.281</td><td>.441</td><td>.491</td><td class="sep">.274</td><td>.251</td><td class="ours sep">.175</td></tr>
      </tbody>
     </table>
-   </div>
-   <p class="tcap-out">Corpus WER on LibriSpeech <span class="nw">test-clean</span> (2,620 clips), FLEURS (647) and TEDLIUM (11 talks). FastV<sub>N</sub> and HeadRouter<sub>N</sub> cut inside the language model, at layer&nbsp;2. Bold marks the best selector in each case.</p>
+   </div><span class="hint">swipe &rarr;</span></div>
+   <p class="tcap-out">Corpus WER on LibriSpeech <span class="nw">test-clean</span> (2,620 clips), FLEURS (647) and TEDLIUM (11 talks). FastV and HeadRouter cut inside the language model, at layer&nbsp;2. Bold marks the best selector in each case. Shaded columns are ours.</p>
   </div>
   <div style="margin-top:46px;"></div>
   <div class="rv">
-   <h3 class="sub" style="margin-bottom:10px;">Multiple choice, aggressive budget: accuracy, higher is&nbsp;better</h3>
-   <div class="tscroll">
+   <h3 class="sub" style="margin-bottom:10px;">Multiple choice, aggressive budget (accuracy)</h3>
+   <div class="sx tsx"><div class="tscroll scrollx">
     <table class="res">
      <thead><tr>
-      <th style="min-width:118px;">Benchmark</th><th>full audio</th><th>compression</th><th class="sep">pooling</th><th>energy VAD</th><th>random</th><th>DART</th><th>SpeechPrune</th><th class="sep">FastV<sub>N</sub></th><th>HeadRouter<sub>N</sub></th><th class="sep">prior only</th><th class="sep">Triage</th>
+      <th style="min-width:118px;">Benchmark</th><th>full audio</th><th>compression</th><th class="sep">pooling</th><th>energy VAD</th><th>random</th><th>DART</th><th>SpeechPrune</th><th class="sep">FastV</th><th>HeadRouter</th><th class="sep ours">prior only<span class="thsub">bin coverage</span></th><th class="sep ours">Triage</th>
      </tr></thead>
      <tbody>
-      <tr class="grp"><td colspan="12"><span class="nw">Qwen2.5-Omni-3B</span></td></tr>
-      <tr><td>MMSU</td><td class="ref">.606</td><td class="op">10.00&times;</td><td class="sep">.406</td><td>.477</td><td>.436</td><td>.460</td><td>.418</td><td class="sep">.485</td><td>.496</td><td class="sep">.508</td><td class="ours sep"><b>.537</b><span class="dg">&dagger;</span></td></tr>
-      <tr><td>DREAM</td><td class="ref">.874</td><td class="op">10.00&times;</td><td class="sep">.435</td><td>.514</td><td>.474</td><td>.579</td><td>.467</td><td class="sep">.643</td><td>.614</td><td class="sep">.629</td><td class="ours sep"><b>.755</b><span class="dg">&dagger;</span></td></tr>
-      <tr><td>RACE</td><td class="ref">.822</td><td class="op">10.00&times;</td><td class="sep">.560</td><td>.600</td><td>.598</td><td>.646</td><td>.562</td><td class="sep">.661</td><td>.638</td><td class="sep">.655</td><td class="ours sep"><b>.751</b><span class="dg">&dagger;</span></td></tr>
-      <tr class="grp"><td colspan="12"><span class="nw">Qwen3-Omni-30B</span></td></tr>
-      <tr><td>MMSU</td><td class="ref">.713</td><td class="op">4.00&times;</td><td class="sep">.536</td><td>.598</td><td>.544</td><td>.547</td><td>.468</td><td class="sep">.599</td><td>.587</td><td class="sep">.588</td><td class="ours sep"><b>.617</b><span class="dg">&dagger;</span></td></tr>
-      <tr><td>DREAM</td><td class="ref">.953</td><td class="op">5.00&times;</td><td class="sep">.541</td><td>.648</td><td>.554</td><td>.696</td><td>.569</td><td class="sep">.670</td><td>.624</td><td class="sep">.675</td><td class="ours sep"><b>.795</b><span class="dg">&dagger;</span></td></tr>
-      <tr><td>RACE</td><td class="ref">.901</td><td class="op">2.86&times;</td><td class="sep">.750</td><td>.767</td><td>.734</td><td>.818</td><td>.662</td><td class="sep">.809</td><td>.821</td><td class="sep">.806</td><td class="ours sep"><b>.849</b><span class="dg">&dagger;</span></td></tr>
-      <tr class="grp"><td colspan="12">Voxtral</td></tr>
-      <tr><td>MMSU</td><td class="ref">.552</td><td class="op">5.00&times;</td><td class="sep">.410</td><td>.436</td><td>.397</td><td>.407</td><td>.381</td><td class="sep">.409</td><td>.425</td><td class="sep">.437</td><td class="ours sep"><b>.438</b><span class="dg">&dagger;</span></td></tr>
-      <tr><td>DREAM</td><td class="ref">.874</td><td class="op">2.86&times;</td><td class="sep">.737</td><td>.662</td><td>.589</td><td>.668</td><td>.608</td><td class="sep">.641</td><td>.719</td><td class="sep">.662</td><td class="ours sep"><b>.745</b><span class="dg">&dagger;</span></td></tr>
-      <tr><td>RACE</td><td class="ref">.772</td><td class="op">2.86&times;</td><td class="sep"><b>.680</b></td><td>.641</td><td>.620</td><td>.620</td><td>.546</td><td class="sep">.590</td><td>.634</td><td class="sep">.648</td><td class="ours sep">.650<span class="dg">&dagger;</span></td></tr>
-      <tr class="grp"><td colspan="12">Phi-4</td></tr>
-      <tr><td>MMSU</td><td class="ref">.539</td><td class="op">10.00&times;</td><td class="sep">.398</td><td>.428</td><td>.401</td><td>.404</td><td>.396</td><td class="sep">.403</td><td>.402</td><td class="sep"><b>.434</b></td><td class="ours sep">.417<span class="dg">&dagger;</span></td></tr>
-      <tr><td>DREAM</td><td class="ref">.819</td><td class="op">2.86&times;</td><td class="sep">.718</td><td>.658</td><td>.600</td><td>.620</td><td>.530</td><td class="sep">.673</td><td>.663</td><td class="sep"><b>.743</b></td><td class="ours sep">.708<span class="dg">&dagger;</span></td></tr>
-      <tr><td>RACE</td><td class="ref">.706</td><td class="op">4.00&times;</td><td class="sep">.599</td><td>.582</td><td>.581</td><td>.579</td><td>.528</td><td class="sep">.556</td><td>.559</td><td class="sep"><b>.628</b></td><td class="ours sep">.618<span class="dg">&dagger;</span></td></tr>
+      <tr class="grp"><td colspan="12"><span class="gl"><span class="nw">Qwen2.5-Omni-3B</span></span></td></tr>
+      <tr><td>MMSU</td><td class="ref">.606</td><td class="op">10&times;</td><td class="sep">.406</td><td>.477</td><td>.436</td><td>.460</td><td>.418</td><td class="sep">.485</td><td>.496</td><td class="sep ours">.508</td><td class="ours sep"><b>.537</b><span class="dg">&dagger;</span></td></tr>
+      <tr><td>DREAM</td><td class="ref">.874</td><td class="op">10&times;</td><td class="sep">.435</td><td>.514</td><td>.474</td><td>.579</td><td>.467</td><td class="sep">.643</td><td>.614</td><td class="sep ours">.629</td><td class="ours sep"><b>.755</b><span class="dg">&dagger;</span></td></tr>
+      <tr><td>RACE</td><td class="ref">.822</td><td class="op">10&times;</td><td class="sep">.560</td><td>.600</td><td>.598</td><td>.646</td><td>.562</td><td class="sep">.661</td><td>.638</td><td class="sep ours">.655</td><td class="ours sep"><b>.751</b><span class="dg">&dagger;</span></td></tr>
+      <tr class="grp"><td colspan="12"><span class="gl"><span class="nw">Qwen3-Omni-30B</span></span></td></tr>
+      <tr><td>MMSU</td><td class="ref">.713</td><td class="op">4&times;</td><td class="sep">.536</td><td>.598</td><td>.544</td><td>.547</td><td>.468</td><td class="sep">.599</td><td>.587</td><td class="sep ours">.588</td><td class="ours sep"><b>.617</b><span class="dg">&dagger;</span></td></tr>
+      <tr><td>DREAM</td><td class="ref">.953</td><td class="op">5&times;</td><td class="sep">.541</td><td>.648</td><td>.554</td><td>.696</td><td>.569</td><td class="sep">.670</td><td>.624</td><td class="sep ours">.675</td><td class="ours sep"><b>.795</b><span class="dg">&dagger;</span></td></tr>
+      <tr><td>RACE</td><td class="ref">.901</td><td class="op">2.86&times;</td><td class="sep">.750</td><td>.767</td><td>.734</td><td>.818</td><td>.662</td><td class="sep">.809</td><td>.821</td><td class="sep ours">.806</td><td class="ours sep"><b>.849</b><span class="dg">&dagger;</span></td></tr>
+      <tr class="grp"><td colspan="12"><span class="gl">Voxtral</span></td></tr>
+      <tr><td>MMSU</td><td class="ref">.552</td><td class="op">5&times;</td><td class="sep">.410</td><td>.436</td><td>.397</td><td>.407</td><td>.381</td><td class="sep">.409</td><td>.425</td><td class="sep ours">.437</td><td class="ours sep"><b>.438</b><span class="dg">&dagger;</span></td></tr>
+      <tr><td>DREAM</td><td class="ref">.874</td><td class="op">2.86&times;</td><td class="sep">.737</td><td>.662</td><td>.589</td><td>.668</td><td>.608</td><td class="sep">.641</td><td>.719</td><td class="sep ours">.662</td><td class="ours sep"><b>.745</b><span class="dg">&dagger;</span></td></tr>
+      <tr><td>RACE</td><td class="ref">.772</td><td class="op">2.86&times;</td><td class="sep"><b>.680</b></td><td>.641</td><td>.620</td><td>.620</td><td>.546</td><td class="sep">.590</td><td>.634</td><td class="sep ours">.648</td><td class="ours sep">.650<span class="dg">&dagger;</span></td></tr>
+      <tr class="grp"><td colspan="12"><span class="gl">Phi-4</span></td></tr>
+      <tr><td>MMSU</td><td class="ref">.539</td><td class="op">10&times;</td><td class="sep">.398</td><td>.428</td><td>.401</td><td>.404</td><td>.396</td><td class="sep">.403</td><td>.402</td><td class="sep ours"><b>.434</b></td><td class="ours sep">.417<span class="dg">&dagger;</span></td></tr>
+      <tr><td>DREAM</td><td class="ref">.819</td><td class="op">2.86&times;</td><td class="sep">.718</td><td>.658</td><td>.600</td><td>.620</td><td>.530</td><td class="sep">.673</td><td>.663</td><td class="sep ours"><b>.743</b></td><td class="ours sep">.708<span class="dg">&dagger;</span></td></tr>
+      <tr><td>RACE</td><td class="ref">.706</td><td class="op">4&times;</td><td class="sep">.599</td><td>.582</td><td>.581</td><td>.579</td><td>.528</td><td class="sep">.556</td><td>.559</td><td class="sep ours"><b>.628</b></td><td class="ours sep">.618<span class="dg">&dagger;</span></td></tr>
      </tbody>
     </table>
-   </div>
-   <p class="tcap-out">Accuracy on MMSU (5,000 items), DREAM (1,913) and <span class="nw">AudioMarathon-RACE</span> (820). <i>Prior only</i> is one bin-coverage cut with the prior, made before the language model and without the question. &dagger;&nbsp;Ahead of DART in a one-sided exact McNemar test, Holm-corrected over the twelve cases.</p>
+   </div><span class="hint">swipe &rarr;</span></div>
+   <p class="tcap-out">Accuracy on MMSU (5,000 items), DREAM (1,913) and <span class="nw">AudioMarathon-RACE</span> (820). <i>Prior only</i> is one bin-coverage cut with the prior, made before the language model and without the question. &dagger;&nbsp;Ahead of DART in a one-sided exact McNemar test, Holm-corrected over the twelve cases. Shaded columns are ours.</p>
   </div>
   <div class="rv" style="margin-top:40px;">
    <div class="pair">
    <div class="half">
     <h3 class="sub" style="margin-bottom:10px;">Transcription, conservative budget (WER)</h3>
-    <div class="tscroll">
+    <div class="sx tsx"><div class="tscroll scrollx">
      <table class="res compact">
-      <thead><tr><th style="min-width:118px;">Benchmark</th><th>full audio</th><th>compression</th><th class="sep">Triage</th></tr></thead>
+      <thead><tr><th style="min-width:118px;">Benchmark</th><th>full audio</th><th>compression</th><th class="sep ours">Triage</th></tr></thead>
       <tbody>
-      <tr class="grp"><td colspan="4"><span class="nw">Qwen2.5-Omni-3B</span></td></tr>
+      <tr class="grp"><td colspan="4"><span class="gl"><span class="nw">Qwen2.5-Omni-3B</span></span></td></tr>
       <tr><td>LibriSpeech</td><td class="ref">.022</td><td class="op">1.54&times;</td><td class="ours sep">.025</td></tr>
       <tr><td>FLEURS</td><td class="ref">.054</td><td class="op">1.11&times;</td><td class="ours sep">.054</td></tr>
       <tr><td>TEDLIUM</td><td class="ref">.048</td><td class="op">1.25&times;</td><td class="ours sep">.052</td></tr>
-      <tr class="grp"><td colspan="4"><span class="nw">Qwen3-Omni-30B</span></td></tr>
+      <tr class="grp"><td colspan="4"><span class="gl"><span class="nw">Qwen3-Omni-30B</span></span></td></tr>
       <tr><td>LibriSpeech</td><td class="ref">.014</td><td class="op">1.54&times;</td><td class="ours sep">.019</td></tr>
       <tr><td>FLEURS</td><td class="ref">.031</td><td class="op">1.54&times;</td><td class="ours sep">.037</td></tr>
       <tr><td>TEDLIUM</td><td class="ref">.025</td><td class="op">1.67&times;</td><td class="ours sep">.041</td></tr>
-      <tr class="grp"><td colspan="4">Voxtral</td></tr>
+      <tr class="grp"><td colspan="4"><span class="gl">Voxtral</span></td></tr>
       <tr><td>LibriSpeech</td><td class="ref">.022</td><td class="op">1.54&times;</td><td class="ours sep">.094</td></tr>
       <tr><td>FLEURS</td><td class="ref">.042</td><td class="op">1.54&times;</td><td class="ours sep">.072</td></tr>
       <tr><td>TEDLIUM</td><td class="ref">.080</td><td class="op">1.11&times;</td><td class="ours sep">.095</td></tr>
-      <tr class="grp"><td colspan="4">Phi-4</td></tr>
+      <tr class="grp"><td colspan="4"><span class="gl">Phi-4</span></td></tr>
       <tr><td>LibriSpeech</td><td class="ref">.022</td><td class="op">1.54&times;</td><td class="ours sep">.060</td></tr>
       <tr><td>FLEURS</td><td class="ref">.048</td><td class="op">1.54&times;</td><td class="ours sep">.076</td></tr>
       <tr><td>TEDLIUM</td><td class="ref">.075</td><td class="op">1.11&times;</td><td class="ours sep">.070</td></tr>
       </tbody>
      </table>
-    </div>
+    </div><span class="hint">swipe &rarr;</span></div>
    </div>
    <div class="half">
     <h3 class="sub" style="margin-bottom:10px;">Multiple choice, conservative budget (accuracy)</h3>
-    <div class="tscroll">
+    <div class="sx tsx"><div class="tscroll scrollx">
      <table class="res compact">
-      <thead><tr><th style="min-width:118px;">Benchmark</th><th>full audio</th><th>compression</th><th class="sep">Triage</th></tr></thead>
+      <thead><tr><th style="min-width:118px;">Benchmark</th><th>full audio</th><th>compression</th><th class="sep ours">Triage</th></tr></thead>
       <tbody>
-      <tr class="grp"><td colspan="4"><span class="nw">Qwen2.5-Omni-3B</span></td></tr>
-      <tr><td>MMSU</td><td class="ref">.606</td><td class="op">4.00&times;</td><td class="ours sep">.581</td></tr>
-      <tr><td>DREAM</td><td class="ref">.874</td><td class="op">5.00&times;</td><td class="ours sep">.841</td></tr>
-      <tr><td>RACE</td><td class="ref">.822</td><td class="op">5.00&times;</td><td class="ours sep">.820</td></tr>
-      <tr class="grp"><td colspan="4"><span class="nw">Qwen3-Omni-30B</span></td></tr>
+      <tr class="grp"><td colspan="4"><span class="gl"><span class="nw">Qwen2.5-Omni-3B</span></span></td></tr>
+      <tr><td>MMSU</td><td class="ref">.606</td><td class="op">4&times;</td><td class="ours sep">.581</td></tr>
+      <tr><td>DREAM</td><td class="ref">.874</td><td class="op">5&times;</td><td class="ours sep">.841</td></tr>
+      <tr><td>RACE</td><td class="ref">.822</td><td class="op">5&times;</td><td class="ours sep">.820</td></tr>
+      <tr class="grp"><td colspan="4"><span class="gl"><span class="nw">Qwen3-Omni-30B</span></span></td></tr>
       <tr><td>MMSU</td><td class="ref">.713</td><td class="op">2.22&times;</td><td class="ours sep">.684</td></tr>
       <tr><td>DREAM</td><td class="ref">.953</td><td class="op">2.86&times;</td><td class="ours sep">.891</td></tr>
       <tr><td>RACE</td><td class="ref">.901</td><td class="op">2.22&times;</td><td class="ours sep">.862</td></tr>
-      <tr class="grp"><td colspan="4">Voxtral</td></tr>
+      <tr class="grp"><td colspan="4"><span class="gl">Voxtral</span></td></tr>
       <tr><td>MMSU</td><td class="ref">.552</td><td class="op">1.54&times;</td><td class="ours sep">.537</td></tr>
       <tr><td>DREAM</td><td class="ref">.874</td><td class="op">1.82&times;</td><td class="ours sep">.819</td></tr>
       <tr><td>RACE</td><td class="ref">.772</td><td class="op">1.54&times;</td><td class="ours sep">.740</td></tr>
-      <tr class="grp"><td colspan="4">Phi-4</td></tr>
-      <tr><td>MMSU</td><td class="ref">.539</td><td class="op">5.00&times;</td><td class="ours sep">.459</td></tr>
+      <tr class="grp"><td colspan="4"><span class="gl">Phi-4</span></td></tr>
+      <tr><td>MMSU</td><td class="ref">.539</td><td class="op">5&times;</td><td class="ours sep">.459</td></tr>
       <tr><td>DREAM</td><td class="ref">.819</td><td class="op">1.82&times;</td><td class="ours sep">.789</td></tr>
       <tr><td>RACE</td><td class="ref">.706</td><td class="op">1.82&times;</td><td class="ours sep">.682</td></tr>
       </tbody>
      </table>
-    </div>
+    </div><span class="hint">swipe &rarr;</span></div>
    </div>
    </div>
    <p class="tcap-out">The conservative budget keeps Triage's output close to the full-audio output, so these tables
@@ -621,7 +653,7 @@ details.moretables > div:first-of-type{margin-top:6px !important;}
    </div>
   </div>
   <div class="dpane" id="pane-asr" role="tabpanel">
-    <p class="dcap"><span class="nw">Qwen2.5-Omni-3B</span> on LibriSpeech <span class="nw">test-clean</span>, keeping 50% of the audio tokens. Three of 40 long clips, picked for the contrast. Over all of them, WER is .026 with full audio, .030 with Triage and .088 with DART.<small>Audio from <a href="https://www.openslr.org/12/">LibriSpeech</a> (Panayotov et al., 2015), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, shortened here by token selection.</small></p>
+    <p class="dcap"><span class="nw">Qwen2.5-Omni-3B</span> on LibriSpeech <span class="nw">test-clean</span>, keeping 50% of the audio tokens. Three of 40 long clips, picked for the contrast.<small>Audio from <a href="https://www.openslr.org/12/">LibriSpeech</a> (Panayotov et al., 2015), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, shortened here by token selection.</small></p>
     <div class="carousel" id="asrcases"></div>
    </div>
   <div class="dpane" id="pane-mcq" role="tabpanel" hidden>
@@ -660,6 +692,7 @@ details.moretables > div:first-of-type{margin-top:6px !important;}
 </footer>
 
 <script src="data.js"></script>
+<div class="lb" id="lb" hidden><button class="lbx" type="button" aria-label="Close">&times;</button><div class="lbs"><img alt=""></div></div>
 <script>
 "use strict";
 /* ================================================================ utils === */
@@ -924,10 +957,10 @@ function legendHTML(kind){
     if (c.note) d.appendChild($('div', 'note', c.note));
 
     const sw = $('div', 'switch');
-    const b1 = $('button', null, 'Stage 1 only');
+    const b1 = $('button', null, 'Prior only (top-K)');
     const b2 = $('button', 'on', 'Triage');
     const bd = $('button', null, 'DART');
-    sw.append(b1, b2, bd); d.appendChild(sw);
+    sw.append(b2, bd, b1); d.appendChild(sw);
 
     const qbar = $('div', 'qbar');
     c.questions.forEach((q, i) => {
@@ -993,9 +1026,9 @@ function legendHTML(kind){
       const kcost = `${c.K.toLocaleString()} tokens · ${c.comp}×`;
       verd.append(
         chip('Full audio', `${c.N.toLocaleString()} tokens`, q.pred_full, q.gold, false),
+        chip('Triage', kcost, q.pred_s12, q.gold, st === 2),
         chip('DART (baseline)', kcost, q.pred_dart, q.gold, st === 'd'),
-        chip('Stage 1 only', kcost, q.pred_s1, q.gold, st === 1),
-        chip('Triage', kcost, q.pred_s12, q.gold, st === 2));
+        chip('Prior only (top-K)', kcost, q.pred_s1, q.gold, st === 1));
       if (st === 1){
         strip.setKeep(q.sk1); tr.paint(c.prior_w, q.kf1); leg.innerHTML = legendHTML('prior'); pKept.au.src = q.clip1;
       } else if (st === 2){
@@ -1007,7 +1040,7 @@ function legendHTML(kind){
         pKept.au.src = c.dart;
       }
       pKept.el.querySelector('.ptitle').textContent =
-        (st === 1 ? 'What Stage 1 alone keeps' : st === 2 ? 'What Triage keeps' : 'What DART keeps')
+        (st === 1 ? 'What the prior alone keeps (top-K)' : st === 2 ? 'What Triage keeps' : 'What DART keeps')
         + `: ${c.keep_pct}% of the tokens`;
       pKept.btn.innerHTML = ICO.play;
     }
@@ -1070,6 +1103,20 @@ new MutationObserver(() => REPAINT.forEach(f => { try { f(); } catch(e){} }))
 document.querySelectorAll('.sx').forEach(w => { const s = w.querySelector('.scrollx'); if (!s) return;
   const f = () => w.classList.toggle('end', s.scrollLeft + s.clientWidth >= s.scrollWidth - 4);
   s.addEventListener('scroll', f, {passive:true}); window.addEventListener('resize', f); f(); });
+/* tap or click a figure to see it larger; on a phone it opens at a legible width and pans sideways */
+(() => { const lb = document.getElementById('lb'); if (!lb) return; const im = lb.querySelector('img');
+  const size = () => { const n = im.naturalWidth || 2000, vw = window.innerWidth;
+    im.style.width = Math.round(Math.min(n, Math.max(vw - 32, n / 2.4))) + 'px'; };
+  const close = () => { lb.hidden = true; document.body.style.overflow = ''; im.removeAttribute('src'); };
+  im.addEventListener('load', size);
+  document.querySelectorAll('img.zoomable').forEach(el => el.addEventListener('click', () => {
+    im.alt = el.alt; im.src = el.currentSrc || el.src; lb.hidden = false; document.body.style.overflow = 'hidden'; lb.scrollTo(0, 0); size(); }));
+  lb.addEventListener('click', e => { if (e.target !== im) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !lb.hidden) close(); });
+  window.addEventListener('resize', () => { if (!lb.hidden) size(); }); })();
+/* the multiple-choice passage box fades at its foot until it is scrolled to the end */
+document.addEventListener('scroll', e => { const t = e.target;
+  if (t.classList && t.classList.contains('tr')) t.classList.toggle('end', t.scrollTop + t.clientHeight >= t.scrollHeight - 4); }, true);
 
 
 (function(){
