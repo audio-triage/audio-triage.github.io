@@ -205,8 +205,10 @@ table.res tr.grp .gl{position:sticky;left:8px}
 }
 .chiplab{align-self:center;font-size:12px;font-weight:720;letter-spacing:.08em;color:var(--mute);margin-right:2px}
 .figcap{margin:12px 0 0;font-size:13px;line-height:1.5;color:var(--faint)}
-.shead .sub,.cap,.note2,#demo .dcap,.figcap,.card h3{text-wrap:balance}
+.shead .sub,.cap,.note2,#demo .dcap,.figcap,.card h3,#demo .tiny{text-wrap:balance}
 .nw{white-space:nowrap}
+#demo .dcap small a{white-space:nowrap}
+#demo .tiny .tl{display:block}
 @media (min-width:1100px){#method .grid3 .card h3{font-size:19px;letter-spacing:-.01em}}
 .cnav .dots button{position:relative}
 .cnav .dots button::after{content:"";position:absolute;inset:-10px -4px}
@@ -466,7 +468,7 @@ details.moretables > div:first-of-type{margin-top:6px !important;}
    <div class="card stripe" style="--c:var(--green)">
     <span class="k green">Stage 1</span>
     <h3>Cut before the language model</h3>
-    <p>The prior ranks audio tokens from the encoder output, so the dropped ones never enter the language model.</p>
+    <p>The prior ranks audio tokens from the encoder output. Stage 1 keeps the top ones (top-K) or the best one in each time bin (bin coverage), so the dropped ones never enter the language model.</p>
    </div>
    <div class="card stripe" style="--c:var(--orange)">
     <span class="k orange">Stage 2</span>
@@ -486,7 +488,7 @@ details.moretables > div:first-of-type{margin-top:6px !important;}
  <div class="wrap">
   <div class="shead">
    <span class="eyebrow">Results</span>
-   <h2>Where the baselines break</h2>
+   <h2>Where DART and FastV break</h2>
    <p class="sub">Four models and six benchmarks, on complete test&nbsp;sets. Every method keeps the same number of tokens.</p>
   </div>
   <div class="grid2">
@@ -660,7 +662,7 @@ details.moretables > div:first-of-type{margin-top:6px !important;}
     <p class="dcap"><span class="nw">Qwen2.5-Omni-3B</span> on <span class="nw">AudioMarathon-RACE</span>, keeping 35% of the audio tokens. Three passages, picked for the contrast.<small>Audio from <a href="https://huggingface.co/datasets/Hezep/AudioMarathon">AudioMarathon</a> (He et al., 2025), <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>, shortened here by token selection.</small></p>
     <div class="carousel" id="mcqcases"></div>
    </div>
-  <p class="tiny">Transcripts are machine-generated for display only.</p>
+  <p class="tiny"><span class="tl">The cut is in the token sequence, not the waveform, so the kept tracks sound shredded. That is what the model hears.</span><span class="tl">Transcripts are <span class="nw">machine-generated</span> for display only.</span></p>
  </div>
 </section>
 
@@ -980,9 +982,6 @@ function legendHTML(kind){
     const pFull = player('Full passage: everything the model normally reads', c.full);
     const pKept = player('What survives the cut', c.questions[0].clip12, 'kept');
     prow.append(pFull.el, pKept.el);
-    d.appendChild($('div', 'legend',
-      'The cut is in the token sequence, not the waveform, so the second track sounds shredded. '
-      + 'That is what the model answers from.'));
 
     const tr = transcript(c.words, c.prior_w, c.questions[0].kf12, t => { pFull.au.currentTime = t; });
     d.appendChild(tr);
