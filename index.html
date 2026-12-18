@@ -1,0 +1,1068 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triage: Audio Token Attention Is Predictable Before the Language Model Runs (ICLR 2027)</title>
+<meta name="description" content="A linear map on the encoder output predicts which audio tokens a large audio language model will attend to. Triage cuts audio tokens on this prediction before the language model runs.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://audio-triage.github.io/">
+<meta property="og:title" content="Audio Token Attention Is Predictable Before the Language Model Runs">
+<meta property="og:description" content="Triage cuts audio tokens before the language model runs. ICLR 2027.">
+<meta property="og:image" content="https://audio-triage.github.io/assets/fig_pipeline.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/triage_art_mark_64.png">
+<style>
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 800;font-display:swap;src:url(assets/fonts/inter-latin.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 800;font-display:swap;src:url(assets/fonts/inter-greek.woff2) format("woff2");
+  unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
+:root{
+  --f-sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --bg:#ffffff; --bg-alt:#f6f8fb; --card:#ffffff; --plate:#ffffff;
+  --ink:#0f172a; --ink-2:#334155; --mute:#5b6779; --faint:#6b7685;
+  --line:#e3e8ef; --line-2:#cdd5df;
+  --blue:#1d4ed8; --blue-d:#1e40af; --blue-soft:#edf2ff;
+  --green:#15803d; --green-d:#166534; --green-soft:#e9f7ee;
+  --orange:#c2410c; --orange-soft:#fff0e6;
+  --red:#b42318; --red-soft:#fdecea;
+  --r:18px; --r-sm:12px; --maxw:1120px;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 10px 28px -18px rgba(15,23,42,.22);
+  --shadow-lg:0 1px 2px rgba(15,23,42,.05),0 30px 70px -36px rgba(15,23,42,.38);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.65 var(--f-sans);color:var(--ink-2);background:var(--bg);font-feature-settings:"cv11","ss01";
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3{color:var(--ink);margin:0;letter-spacing:-.02em}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+section{padding:96px 0;scroll-margin-top:60px}
+section.alt{background:var(--bg-alt);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.shead{text-align:center;max-width:780px;margin:0 auto 48px}
+.eyebrow{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
+h2{font-size:clamp(28px,3.6vw,42px);line-height:1.12;margin-top:10px;font-weight:780;text-wrap:balance}
+.sub{margin:16px auto 0;max-width:62ch;font-size:18px;line-height:1.6;color:var(--mute);text-wrap:pretty}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.82);-webkit-backdrop-filter:saturate(1.6) blur(14px);
+  backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
+.nav.stuck{border-bottom-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:20px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:780;font-size:18px;letter-spacing:-.015em}
+.brand:hover{text-decoration:none}
+.brand img{width:26px;height:25px;border-radius:6px}
+#navlinks{margin-left:auto;display:flex;gap:26px;font-size:14.5px;font-weight:560}
+#navlinks a{color:#4b5565}
+#navlinks a:hover,#navlinks a.on{color:var(--ink);text-decoration:none}
+.navpill{font-size:13.5px;font-weight:650;color:var(--ink);border:1px solid var(--line-2);border-radius:999px;padding:6px 13px}
+.navpill:hover{text-decoration:none;border-color:var(--ink)}
+@media (max-width:820px){#navlinks{display:none}.navpill{margin-left:auto}}
+
+/* hero */
+.hero{position:relative;text-align:center;padding:92px 0 0;overflow:hidden;isolation:isolate}
+.hero:before{content:"";position:absolute;z-index:-1;left:50%;top:-180px;width:1400px;height:760px;transform:translateX(-50%);
+  background:radial-gradient(closest-side at 32% 42%,rgba(29,78,216,.13),transparent 72%),
+             radial-gradient(closest-side at 70% 34%,rgba(21,128,61,.12),transparent 70%)}
+.venue{display:inline-flex;align-items:center;gap:9px;padding:6px 15px 6px 12px;border-radius:999px;background:#fff;
+  border:1px solid var(--line);box-shadow:var(--shadow);font-size:13px;font-weight:700;letter-spacing:.07em;color:var(--ink)}
+.venue i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+h1{max-width:1000px;margin:26px auto 0;font-size:clamp(36px,5.7vw,66px);line-height:1.05;letter-spacing:-.038em;font-weight:820;text-wrap:balance}
+h1 .grad{background:linear-gradient(95deg,#1d4ed8 10%,#0f766e 55%,#15803d 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.authors{margin:30px 0 0;font-size:clamp(16px,1.9vw,18.5px);font-weight:620;color:var(--ink)}
+.authors .au+.au:before{content:"·";margin:0 .6em;color:var(--line-2);font-weight:400}
+.affil{margin:6px 0 0;font-size:15.5px;color:var(--mute)}
+.lede{max-width:660px;margin:26px auto 0;font-size:clamp(17px,2vw,20px);line-height:1.6;color:var(--ink-2);text-wrap:pretty}
+.cta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:32px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 19px;border-radius:999px;border:1px solid var(--line-2);background:#fff;
+  color:var(--ink);font-weight:650;font-size:15px;line-height:1;transition:transform .15s,box-shadow .15s,border-color .15s}
+.btn:hover{text-decoration:none;transform:translateY(-1px);box-shadow:var(--shadow);border-color:var(--ink)}
+.btn svg{width:17px;height:17px}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.off{color:var(--faint);background:#fafbfc;border-style:dashed;pointer-events:none}
+.teaser{max-width:1000px;margin:64px auto 0;padding:0 24px}
+.frame{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-lg);padding:clamp(14px,2.4vw,26px)}
+.cap{margin:14px auto 0;max-width:70ch;font-size:14.5px;line-height:1.55;color:var(--mute);text-align:center;text-wrap:pretty}
+.cap b{color:var(--ink-2);font-weight:650}
+.hero-end{height:88px}
+
+/* finding */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+@media (max-width:900px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:24px 24px 26px}
+.card .k{font-size:12px;font-weight:720;letter-spacing:.09em;text-transform:uppercase}
+.card h3{font-size:20px;line-height:1.3;margin-top:6px;font-weight:720}
+.card p{margin:8px 0 0;font-size:15.5px;line-height:1.6;color:var(--ink-2);text-wrap:pretty}
+.card .fig{margin:18px -6px 0}
+.k.red{color:var(--red)} .k.blue{color:var(--blue)} .k.green{color:var(--green)} .k.orange{color:var(--orange)}
+.big{display:flex;flex-direction:column;align-items:flex-start}
+.big b{font-size:clamp(30px,3.4vw,40px);line-height:1.05;letter-spacing:-.03em;font-weight:800;color:var(--ink)}
+.big span{margin-top:8px;font-size:15px;line-height:1.5;color:var(--ink-2)}
+.big small{margin-top:6px;font-size:13px;line-height:1.45;color:var(--faint)}
+.facts{margin-top:24px}
+.facts .card{padding:22px 22px 22px}
+
+/* method */
+.stripe{position:relative;overflow:hidden}
+.stripe:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--c)}
+.methodfig{margin:0 auto 26px}
+
+/* results */
+.cmp{display:flex;flex-direction:column}
+.cmp .meta{font-size:13.5px;color:var(--faint);margin-top:4px}
+.bars{margin-top:20px;display:flex;flex-direction:column;gap:12px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 54px;align-items:center;gap:12px;font-size:15px}
+.bar .lab{font-weight:620;color:var(--ink);line-height:1.2}
+.bar .lab em{display:block;font-style:normal;font-weight:500;font-size:12.5px;color:var(--faint);margin-top:2px}
+.bar .track{height:14px;border-radius:999px;background:#eef1f5;overflow:hidden}
+.bar .track i{display:block;height:100%;border-radius:999px;background:#9aa5b4}
+.bar.base .track i{background:#e07a5f}
+.bar.ours .track i{background:linear-gradient(90deg,#1d4ed8,#15803d)}
+.bar .val{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink);text-align:right}
+.bar.ours .lab,.bar.ours .val{color:var(--blue-d)}
+.note2{margin:26px auto 0;text-align:center;font-size:15.5px;color:var(--mute);max-width:70ch}
+.note2 b{color:var(--ink)}
+details.moretables{margin-top:34px;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:6px 22px}
+details.moretables summary{cursor:pointer;list-style:none;padding:14px 0;font-weight:650;color:var(--ink);display:flex;align-items:center;gap:10px}
+details.moretables summary::-webkit-details-marker{display:none}
+details.moretables summary:before{content:"";width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);transition:transform .2s;margin-right:4px}
+details.moretables[open] summary:before{transform:rotate(45deg)}
+details.moretables h3.sub{font-size:15.5px;font-weight:680;color:var(--ink);margin:22px 0 10px;text-align:left;max-width:none}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.res{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;min-width:640px}
+table.res th{font-size:12px;font-weight:650;color:var(--mute);text-align:right;padding:8px 8px;border-bottom:1px solid var(--line-2);white-space:nowrap}
+table.res th:first-child,table.res td:first-child{text-align:left}
+table.res td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line);color:var(--ink-2)}
+table.res tr.grp td{font-size:12.5px;font-weight:700;color:var(--ink);background:var(--bg-alt);text-align:left;letter-spacing:.01em}
+table.res td.ref{color:var(--faint)}
+table.res td.op{color:var(--faint)}
+table.res td.ours{background:var(--blue-soft);color:var(--blue-d)}
+table.res .sep{border-left:1px solid var(--line)}
+table.res b{font-weight:750;color:var(--ink)}
+table.res td.ours b{color:var(--blue-d)}
+.pair{display:flex;flex-wrap:wrap;gap:28px}.pair .half{flex:1 1 360px;min-width:0}
+.pair table.res.compact{min-width:0}
+.tcap-out,.dg{font-size:13px;color:var(--faint)}
+
+/* listen */
+#demo .dtabs{display:flex;justify-content:center;margin-bottom:22px}
+#demo .switch{margin-top:0;border-radius:999px;padding:4px;gap:4px;background:#eef1f5;border:0}
+#demo .switch button{border-radius:999px;padding:8px 18px;font-size:14.5px;font-weight:620;font-family:var(--f-sans)}
+#demo .switch button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.14)}
+#demo .dcap{text-align:center;max-width:72ch;margin:0 auto 18px;font-size:14.5px;color:var(--mute)}
+#demo .dcap small{display:block;margin-top:6px;font-size:12.5px}
+#demo .dcap a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+#demo .tiny{text-align:center;font-size:12.5px;color:var(--faint);margin-top:14px}
+
+/* cite */
+.bibwrap{position:relative;max-width:860px;margin:0 auto}
+pre.bib{margin:0;background:#0f172a;color:#e2e8f0;border-radius:var(--r);padding:24px 26px;font:13.5px/1.7 var(--f-mono);overflow-x:auto;box-shadow:var(--shadow-lg)}
+.copy{position:absolute;top:12px;right:12px;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid rgba(226,232,240,.25);
+  background:rgba(255,255,255,.08);color:#e2e8f0;font:600 13px var(--f-sans);cursor:pointer}
+.copy:hover{background:rgba(255,255,255,.16)}
+.copy svg{width:15px;height:15px}
+
+.k.mute{color:var(--mute)}
+.finding{display:flex;flex-direction:column}
+.minis{margin-top:auto;padding-top:24px;display:flex;flex-direction:column;gap:14px}
+.mini{display:grid;grid-template-columns:160px minmax(0,1fr);align-items:center;gap:16px;padding:22px 22px;border-radius:var(--r-sm);background:var(--bg-alt);border:1px solid var(--line)}
+.mini b{font-size:32px;line-height:1.05;letter-spacing:-.03em;font-weight:800;color:var(--ink)}
+.mini span{font-size:15px;color:var(--ink-2);line-height:1.45}
+.card.wide{margin-top:24px}
+.card.wide .fig{margin-top:22px}
+.teaser{max-width:940px}
+@media (max-width:700px){.scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch}.scrollx img{min-width:760px}.mini{grid-template-columns:1fr;gap:4px}}
+@media (max-width:560px){.bar{grid-template-columns:96px minmax(0,1fr) 44px;gap:10px;font-size:14px}}
+details.more{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}
+details.more summary{cursor:pointer;list-style:none;padding:10px 0;font-size:14.5px;font-weight:650;color:var(--blue-d);display:flex;align-items:center;gap:8px}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary:before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s;margin-right:2px}
+details.more[open] summary:before{transform:rotate(45deg)}
+
+/* footer */
+footer{padding:36px 0 44px;border-top:1px solid var(--line);font-size:14px;color:var(--faint)}
+footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
+footer .brand{font-size:16px}
+footer .sp{margin-left:auto}
+</style>
+<style>
+/* ============================================================== DEMOS ===
+   Carried over from the previous page (the data and the interaction were
+   right), re-skinned onto the token system above. */
+.case{border:1px solid var(--line);border-radius:var(--r);padding:clamp(18px,2.6vw,24px);
+      margin:22px 0;background:var(--card);box-shadow:var(--shadow);}
+.case:first-child{margin-top:0;}
+.case h3{font-family:var(--f-sans);font-size:1.02rem;font-weight:670;letter-spacing:-.005em;margin-bottom:2px;}
+.case h3 .meta{color:var(--faint);font-size:.8rem;font-weight:450;letter-spacing:0;}
+.note{background:var(--blue-soft);border-left:3px solid var(--blue);border-radius:0 9px 9px 0;
+      padding:11px 14px;font-size:.885rem;line-height:1.55;color:var(--ink-2);margin:13px 0 4px;}
+
+.switch{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:14px;background:var(--card);}
+.switch button{border:none;background:transparent;padding:7px 15px;font-size:.83rem;font-weight:560;
+               cursor:pointer;color:var(--mute);transition:background .15s,color .15s;}
+.switch button:hover{background:var(--bg-alt);color:var(--ink);}
+.switch button.on{background:var(--blue-d);color:#fff;}
+.switch button + button{border-left:1px solid var(--line);}
+
+.strip{position:relative;margin:14px 0 4px;}
+.strip canvas{display:block;width:100%;height:62px;border-radius:10px;background:var(--bg-alt);
+              border:1px solid var(--line);cursor:pointer;}
+.striplab{display:flex;justify-content:space-between;gap:10px;font-size:.735rem;color:var(--faint);margin-top:5px;}
+.striplab span:nth-child(2){text-align:center;flex:1 1 auto;}
+@media (max-width:620px){ .striplab span:nth-child(2){display:none;} }
+
+.players{display:flex;flex-wrap:wrap;gap:10px;margin-top:13px;}
+.pl{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;
+    padding:8px 13px 8px 9px;background:var(--card);min-width:212px;flex:1 1 212px;}
+.pl.kept{border-color:color-mix(in srgb,var(--blue) 38%, var(--line));background:var(--blue-soft);}
+.pl.dropped{border-color:var(--line);background:var(--bg-alt);}
+.pl button{border:none;background:var(--blue-d);color:#fff;width:31px;height:31px;border-radius:50%;
+           cursor:pointer;display:grid;place-items:center;flex:0 0 auto;transition:filter .15s;}
+.pl button svg{width:11px;height:11px;fill:currentColor;}
+.pl.dropped button{background:#5c6673;}
+.pl button:hover{filter:brightness(1.12);}
+.pl .pmeta{flex:1;min-width:0;}
+.pl .ptitle{font-size:.775rem;font-weight:600;color:var(--ink-2);line-height:1.35;}
+.pl .pbar{height:4px;border-radius:2px;background:var(--line);margin-top:6px;overflow:hidden;cursor:pointer;}
+.pl .pfill{height:100%;width:0;background:var(--blue-d);}
+.pl.dropped .pfill{background:var(--faint);}
+.pl .ptime{font-size:.72rem;color:var(--faint);font-variant-numeric:tabular-nums;flex:0 0 auto;}
+
+.tr{font-size:.92rem;line-height:2.05;background:var(--bg-alt);border:1px solid var(--line);border-radius:10px;
+    padding:13px 14px;max-height:250px;overflow:auto;margin-top:13px;color:var(--ink-2);}
+.tr span{padding:1px 2px;border-radius:3px;cursor:pointer;}
+.tr span.drop{color:var(--faint);background:transparent !important;}
+.tr span.now{outline:2px solid var(--green);outline-offset:1px;}
+.legend{font-size:.785rem;color:var(--mute);margin-top:10px;line-height:1.55;}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin:0 3px 0 7px;border:1px solid rgba(0,0,0,.08);}
+
+.qbar{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0 8px;}
+.qbtn{border:1px solid var(--line-2);background:var(--card);border-radius:999px;padding:5px 14px;font-size:.82rem;
+      cursor:pointer;color:var(--mute);font-weight:560;transition:all .15s;}
+.qbtn:hover{border-color:var(--mute);color:var(--ink);}
+.qbtn.active{background:var(--ink);color:var(--bg);border-color:var(--ink);}
+.qtext{font-size:.94rem;color:var(--ink);margin:10px 0 11px;font-weight:620;}
+.opts{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:11px;}
+.opt{border:1px solid var(--line);border-radius:8px;padding:5px 11px;font-size:.835rem;color:var(--ink-2);background:var(--card);}
+.opt.gold{border-color:color-mix(in srgb,var(--green) 45%, var(--line));background:var(--green-soft);color:var(--green);font-weight:670;}
+.verd{display:flex;flex-wrap:wrap;gap:9px;margin:2px 0;}
+.verd .v{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--card);min-width:165px;flex:1 1 165px;}
+.verd .vlab{font-size:.735rem;color:var(--mute);}
+.verd .vcost{font-size:.715rem;color:var(--faint);margin-top:2px;}
+.verd .vans{font-size:.91rem;font-weight:670;margin-top:3px;display:flex;align-items:center;gap:5px;}
+.verd .vans svg{width:12px;height:12px;}
+.verd .v.ok{border-color:color-mix(in srgb,var(--green) 40%, var(--line));background:var(--green-soft);} .verd .v.ok .vans{color:var(--green);}
+.verd .v.no{border-color:color-mix(in srgb,var(--red) 40%, var(--line));background:var(--red-soft);} .verd .v.no .vans{color:var(--red);}
+.verd .v.pick{box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 30%, transparent);}
+
+.txtrow{display:grid;grid-template-columns:1fr;gap:10px;margin-top:13px;}
+@media (min-width:900px){ .txtrow{grid-template-columns:1fr 1fr;} }
+.txtbox{border:1px solid var(--line);border-radius:10px;padding:11px 13px;background:var(--card);}
+.txtbox .h{font-size:.755rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);
+           margin-bottom:5px;display:flex;justify-content:space-between;gap:8px;}
+.txtbox .b{font-size:.865rem;line-height:1.55;color:var(--ink-2);}
+.wer{font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:0;text-transform:none;font-size:.79rem;}
+.wer.better{color:var(--green);} .wer.worse{color:var(--red);}
+.refbox{border:1px solid var(--line);border-radius:10px;padding:11px 13px;background:var(--bg-alt);margin-top:13px;}
+.refbox .h{font-size:.755rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-bottom:5px;}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px;}
+.chip{border:1px solid var(--line);border-radius:9px;padding:6px 12px;background:var(--card);font-size:.8rem;
+      display:flex;gap:9px;align-items:baseline;color:var(--mute);}
+.chip b{font-variant-numeric:tabular-nums;font-size:.92rem;color:var(--ink);}
+.chip.ours{border-color:color-mix(in srgb,var(--green) 40%, var(--line));background:var(--green-soft);} .chip.ours b{color:var(--green);}
+.chip.base{border-color:color-mix(in srgb,var(--red) 40%, var(--line));background:var(--red-soft);} .chip.base b{color:var(--red);}
+.refline{font-size:.895rem;line-height:1.95;color:var(--ink-2);}
+.refline span{padding:1px 2px;border-radius:3px;}
+.refline span.win{background:color-mix(in srgb,var(--green) 26%, transparent);color:var(--green);font-weight:670;}
+.refline span.loss{background:color-mix(in srgb,var(--red) 24%, transparent);color:var(--red);font-weight:670;}
+.refline span.miss{color:var(--faint);text-decoration:line-through;}
+.barm{display:inline-block;font-size:.67rem;font-weight:700;letter-spacing:.02em;border-radius:5px;
+      padding:1px 5px;margin-left:5px;vertical-align:1px;}
+.barm.ours{background:var(--green-d);color:#fff;}
+.barm.base{background:#5c6673;color:#fff;}
+/* ============================================================ CAROUSEL ===
+   One demo section: tabs pick the task, arrows / dots / swipe pick the example. */
+.dtabs{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 16px;}
+.dtabs .switch{margin-top:0;}
+.dcap{font-size:.83rem;color:var(--mute);line-height:1.5;margin:0 0 14px;max-width:80ch;}
+.carousel{position:relative;touch-action:pan-y;}
+.carousel .case{margin:0;}
+.carousel .case:not(.cur){display:none;}
+.cnav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px;}
+.cnav .arr{width:38px;height:38px;border-radius:50%;border:1px solid var(--line-2);background:var(--card);
+      color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;}
+.cnav .arr:hover{border-color:var(--mute);}
+.cnav .arr svg{width:16px;height:16px;}
+.cnav .dots{display:flex;gap:8px;}
+.cnav .dots button{width:10px;height:10px;padding:0;border-radius:50%;border:none;cursor:pointer;background:var(--line-2);}
+.cnav .dots button.on{background:var(--blue);width:24px;border-radius:5px;}
+.dpane[hidden]{display:none;}
+@media (max-width:620px){ .dtabs .switch button{padding:7px 11px;} }
+details.moretables{margin-top:22px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:0 clamp(12px,2.4vw,22px);}
+details.moretables > summary{cursor:pointer;list-style:none;padding:14px 0;font-weight:600;font-size:.92rem;color:var(--blue);display:flex;align-items:center;gap:10px;}
+details.moretables > summary::-webkit-details-marker{display:none;}
+details.moretables > summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s;}
+details.moretables[open] > summary::before{transform:rotate(45deg);}
+details.moretables[open]{padding-bottom:20px;}
+details.moretables .rv{opacity:1;transform:none;}
+details.moretables > div:first-of-type{margin-top:6px !important;}
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav">
+ <div class="wrap">
+  <a class="brand" href="#top"><img src="assets/triage_art_mark_52.png" srcset="assets/triage_art_mark_52.png 2x, assets/triage_art_mark_78.png 3x" alt="" aria-hidden="true">Triage</a>
+  <div id="navlinks">
+   <a href="#finding">Finding</a><a href="#method">Method</a><a href="#results">Results</a><a href="#demo">Listen</a><a href="#cite">Cite</a>
+  </div>
+  <a class="navpill" href="https://openreview.net/forum?id=1DvvJkCmz2">Paper</a>
+ </div>
+</nav>
+
+<header class="hero" id="top">
+ <div class="wrap">
+  <span class="venue"><i></i>ICLR 2027</span>
+  <h1>Audio Token Attention Is <span class="grad">Predictable</span> Before the Language Model Runs</h1>
+  <p class="authors"><span class="au">Kyoungjun Park</span><span class="au">Yunzhe Li</span><span class="au">Lili Qiu</span></p>
+  <p class="affil">The University of Texas at Austin</p>
+  <p class="lede">Which audio tokens a language model will attend to is linearly predictable from the encoder output.
+   <b>Triage</b> cuts audio tokens on this prediction, before the language model runs.</p>
+  <div class="cta">
+   <a class="btn primary" href="https://openreview.net/forum?id=1DvvJkCmz2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Paper</a>
+   <a class="btn" href="https://openreview.net/pdf?id=1DvvJkCmz2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>PDF</a>
+   <span class="btn off" aria-disabled="true" title="The code will be linked here when it is released"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Code (coming soon)</span>
+   <a class="btn" href="#demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h2.5M8 6v12M12 3v18M16 8v8M20.5 12H22"/></svg>Listen</a>
+   <a class="btn" href="#cite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h4v4c0 3-1.5 5-4 6M14 7h4v4c0 3-1.5 5-4 6"/></svg>BibTeX</a>
+  </div>
+ </div>
+ <div class="teaser">
+  <div class="frame"><img src="assets/panel1_prior.png" width="1506" height="724"
+    alt="Attention measured in the language model and the prior's prediction from the encoder output, over a 21-second LibriSpeech clip. The two curves rise and fall together, with Spearman rho 0.65 on this clip."></div>
+  <p class="cap"><b>Measured</b> language-model attention per audio token and its <b>prediction from the encoder output</b>, on one LibriSpeech clip.</p>
+ </div>
+ <div class="hero-end"></div>
+</header>
+
+<section class="alt" id="finding">
+ <div class="wrap">
+  <div class="shead">
+   <span class="eyebrow">The finding</span>
+   <h2>Attention is predictable before the model runs</h2>
+   <p class="sub">A ridge regression on the encoder output predicts the attention each audio token will receive across the language model.</p>
+  </div>
+  <div class="grid2">
+   <div class="card">
+    <span class="k red">The problem</span>
+    <h3>Audio is not ready to prune at layer 2</h3>
+    <p>Where image pruning often cuts, audio tokens still draw heavy attention and are far from their final ranking.</p>
+    <div class="fig"><img src="assets/panel2_prunable.png" width="1281" height="712" loading="lazy"
+      alt="Attention mass at layer 2 against how well layer-2 attention ranks tokens. Image and video sit in the prunable region, audio in the not-yet-prunable region."></div>
+   </div>
+   <div class="card finding">
+    <span class="k blue">The finding</span>
+    <h3>The encoder output already predicts it</h3>
+    <p>A linear map, fitted in closed form, predicts the language model's attention ranking before the model runs.</p>
+    <div class="minis">
+     <div class="mini"><b>ρ&nbsp;≥&nbsp;.69</b><span>on 11 of 13 audio language models</span></div>
+     <div class="mini"><b>0 labels</b><span>fitted on unlabelled clips</span></div>
+     <div class="mini"><b>Seconds</b><span>to fit on a CPU, one prior per model</span></div>
+    </div>
+   </div>
+  </div>
+  <div class="card wide">
+   <span class="k mute">The alternatives</span>
+   <h3>Signals used by existing methods miss it</h3>
+   <p>Acoustic energy, self-information and encoder attention reach at most |ρ|&nbsp;=&nbsp;.31 on seven models.</p>
+   <div class="fig scrollx"><img src="assets/panel3_signals.png" width="2078" height="426" loading="lazy"
+     alt="Language-model attention against five signals. The prior correlates at rho 0.68, encoder self-attention at 0.30, acoustic energy at 0.17, state norm at minus 0.33 and self-information at minus 0.15."></div>
+  </div>
+ </div>
+</section>
+
+<section id="method">
+ <div class="wrap">
+  <div class="shead">
+   <span class="eyebrow">Method</span>
+   <h2>Two cuts, one prior, nothing retrained</h2>
+   <p class="sub">Triage cuts audio tokens on the prior before the language model runs, then cuts again at layer&nbsp;2.</p>
+  </div>
+  <div class="frame methodfig scrollx"><img src="assets/fig_pipeline.png" width="2197" height="507" loading="lazy"
+    alt="The Triage pipeline. The prior scores the encoder's audio tokens. Stage 1 cuts them before the language model, and Stage 2 cuts again at layer 2 using the attention observed there."></div>
+  <div class="grid3">
+   <div class="card stripe" style="--c:var(--green)">
+    <span class="k green">Stage 1</span>
+    <h3>Cut before the language model</h3>
+    <p>The prior ranks audio tokens from the encoder output, so the dropped ones never enter the language model.</p>
+   </div>
+   <div class="card stripe" style="--c:var(--orange)">
+    <span class="k orange">Stage 2</span>
+    <h3>Refine at layer 2</h3>
+    <p>A second cut combines the prior with the attention observed at layer&nbsp;2.</p>
+   </div>
+   <div class="card stripe" style="--c:var(--blue)">
+    <span class="k blue">Calibration</span>
+    <h3>Compression without labels</h3>
+    <p>Two budgets limit how far the output may differ from the model's own full-audio output.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="alt" id="results">
+ <div class="wrap">
+  <div class="shead">
+   <span class="eyebrow">Results</span>
+   <h2>Where the baselines break</h2>
+   <p class="sub">Four models and six benchmarks, on complete test sets. Every method keeps the same number of tokens.</p>
+  </div>
+  <div class="grid2">
+   <div class="card cmp">
+    <span class="k blue">Transcription</span>
+    <h3>Qwen3-Omni-30B on LibriSpeech</h3>
+    <div class="meta">2× compression · word error rate, lower is better</div>
+    <div class="bars"><div class="bar ref"><span class="lab">Full audio</span><span class="track"><i style="width:7.0%"></i></span><span class="val">.014</span></div>
+<div class="bar base"><span class="lab">DART<em>strongest baseline</em></span><span class="track"><i style="width:87.5%"></i></span><span class="val">.175</span></div>
+<div class="bar ours"><span class="lab">Triage</span><span class="track"><i style="width:15.0%"></i></span><span class="val">.030</span></div></div>
+   </div>
+   <div class="card cmp">
+    <span class="k blue">Multiple choice</span>
+    <h3>Qwen2.5-Omni-3B on DREAM</h3>
+    <div class="meta">10× compression · accuracy, higher is better</div>
+    <div class="bars"><div class="bar ref"><span class="lab">Full audio</span><span class="track"><i style="width:87.4%"></i></span><span class="val">.874</span></div>
+<div class="bar base"><span class="lab">FastV<sub>N</sub><em>strongest baseline</em></span><span class="track"><i style="width:64.3%"></i></span><span class="val">.643</span></div>
+<div class="bar ours"><span class="lab">Triage</span><span class="track"><i style="width:75.5%"></i></span><span class="val">.755</span></div></div>
+   </div>
+  </div>
+  <div class="grid4 facts">
+   <div class="card big"><b>12 / 12</b><span>transcription cases with lower WER than DART</span><small>aggressive budget, median .138 lower</small></div>
+   <div class="card big"><b>12 / 12</b><span>multiple-choice cases ahead of DART</span><small>aggressive budget, +.07 mean accuracy</small></div>
+   <div class="card big"><b>6.9×</b><span>concurrent 5-minute streams on one A100</span><small>Qwen2.5-Omni-3B at its most compressive point</small></div>
+   <div class="card big"><b>21.8 → 62</b><span>minutes of audio in Qwen2.5-Omni-3B's context window</span><small>with a 2.86× cut</small></div>
+  </div>
+  <p class="note2">At the conservative budget, accuracy falls by a median of <b>.03</b> and WER rises by a median of <b>.011</b>.</p>
+  <details class="moretables">
+   <summary>Per-model results (Table 2)</summary>
+  <div class="rv">
+   <h3 class="sub" style="margin-bottom:10px;">Transcription, aggressive budget: word error rate, lower is&nbsp;better</h3>
+   <div class="tscroll">
+    <table class="res">
+     <thead><tr>
+      <th style="min-width:118px;">Benchmark</th><th>full audio</th><th>compression</th><th class="sep">pooling</th><th>energy VAD</th><th>random</th><th>DART</th><th class="sep">FastV<sub>N</sub></th><th>HeadRouter<sub>N</sub></th><th class="sep">Triage</th>
+     </tr></thead>
+     <tbody>
+      <tr class="grp"><td colspan="10">Qwen2.5-Omni-3B</td></tr>
+      <tr><td>LibriSpeech</td><td class="ref">.022</td><td class="op">2.00&times;</td><td class="sep">.195</td><td>.167</td><td>.382</td><td>.126</td><td class="sep">.064</td><td>.038</td><td class="ours sep"><b>.027</b></td></tr>
+      <tr><td>FLEURS</td><td class="ref">.054</td><td class="op">1.18&times;</td><td class="sep">.093</td><td>.056</td><td>.069</td><td>.055</td><td class="sep">.055</td><td><b>.054</b></td><td class="ours sep"><b>.054</b></td></tr>
+      <tr><td>TEDLIUM</td><td class="ref">.048</td><td class="op">1.67&times;</td><td class="sep">.122</td><td>.092</td><td>.233</td><td>.078</td><td class="sep">.076</td><td><b>.052</b></td><td class="ours sep">.054</td></tr>
+      <tr class="grp"><td colspan="10">Qwen3-Omni-30B</td></tr>
+      <tr><td>LibriSpeech</td><td class="ref">.014</td><td class="op">2.00&times;</td><td class="sep">.180</td><td>.188</td><td>.438</td><td>.175</td><td class="sep">.214</td><td>.262</td><td class="ours sep"><b>.030</b></td></tr>
+      <tr><td>FLEURS</td><td class="ref">.031</td><td class="op">2.00&times;</td><td class="sep">.154</td><td>.163</td><td>.407</td><td>.141</td><td class="sep">.219</td><td>.157</td><td class="ours sep"><b>.045</b></td></tr>
+      <tr><td>TEDLIUM</td><td class="ref">.025</td><td class="op">2.00&times;</td><td class="sep">.143</td><td>.158</td><td>.392</td><td>.121</td><td class="sep">.212</td><td>.172</td><td class="ours sep"><b>.046</b></td></tr>
+      <tr class="grp"><td colspan="10">Voxtral</td></tr>
+      <tr><td>LibriSpeech</td><td class="ref">.022</td><td class="op">2.00&times;</td><td class="sep"><b>.137</b></td><td>.417</td><td>.506</td><td>.433</td><td class="sep">.727</td><td>.819</td><td class="ours sep">.186</td></tr>
+      <tr><td>FLEURS</td><td class="ref">.042</td><td class="op">2.50&times;</td><td class="sep">.327</td><td>.491</td><td>.613</td><td>.500</td><td class="sep">.683</td><td>.708</td><td class="ours sep"><b>.210</b></td></tr>
+      <tr><td>TEDLIUM</td><td class="ref">.080</td><td class="op">1.67&times;</td><td class="sep">.199</td><td>.180</td><td>.348</td><td>.266</td><td class="sep">.126</td><td><b>.080</b></td><td class="ours sep">.135</td></tr>
+      <tr class="grp"><td colspan="10">Phi-4</td></tr>
+      <tr><td>LibriSpeech</td><td class="ref">.022</td><td class="op">2.50&times;</td><td class="sep">.273</td><td>.375</td><td>.534</td><td>.542</td><td class="sep">.399</td><td>.618</td><td class="ours sep"><b>.197</b></td></tr>
+      <tr><td>FLEURS</td><td class="ref">.048</td><td class="op">2.50&times;</td><td class="sep">.273</td><td>.338</td><td>.494</td><td>.448</td><td class="sep">.306</td><td>.435</td><td class="ours sep"><b>.162</b></td></tr>
+      <tr><td>TEDLIUM</td><td class="ref">.075</td><td class="op">2.00&times;</td><td class="sep"><b>.115</b></td><td>.281</td><td>.441</td><td>.491</td><td class="sep">.274</td><td>.251</td><td class="ours sep">.175</td></tr>
+     </tbody>
+    </table>
+   </div>
+   <p class="tcap-out">Corpus WER on LibriSpeech test-clean (2,620 clips), FLEURS (647) and TEDLIUM (11 talks). FastV<sub>N</sub> and HeadRouter<sub>N</sub> cut inside the language model, at layer&nbsp;2. Bold marks the best selector in each case.</p>
+  </div>
+  <div style="margin-top:46px;"></div>
+  <div class="rv">
+   <h3 class="sub" style="margin-bottom:10px;">Multiple choice, aggressive budget: accuracy, higher is&nbsp;better</h3>
+   <div class="tscroll">
+    <table class="res">
+     <thead><tr>
+      <th style="min-width:118px;">Benchmark</th><th>full audio</th><th>compression</th><th class="sep">pooling</th><th>energy VAD</th><th>random</th><th>DART</th><th>SpeechPrune</th><th class="sep">FastV<sub>N</sub></th><th>HeadRouter<sub>N</sub></th><th class="sep">prior only</th><th class="sep">Triage</th>
+     </tr></thead>
+     <tbody>
+      <tr class="grp"><td colspan="12">Qwen2.5-Omni-3B</td></tr>
+      <tr><td>MMSU</td><td class="ref">.606</td><td class="op">10.00&times;</td><td class="sep">.406</td><td>.477</td><td>.436</td><td>.460</td><td>.418</td><td class="sep">.485</td><td>.496</td><td class="sep">.508</td><td class="ours sep"><b>.537</b><span class="dg">&dagger;</span></td></tr>
+      <tr><td>DREAM</td><td class="ref">.874</td><td class="op">10.00&times;</td><td class="sep">.435</td><td>.514</td><td>.474</td><td>.579</td><td>.467</td><td class="sep">.643</td><td>.614</td><td class="sep">.629</td><td class="ours sep"><b>.755</b><span class="dg">&dagger;</span></td></tr>
+      <tr><td>RACE</td><td class="ref">.822</td><td class="op">10.00&times;</td><td class="sep">.560</td><td>.600</td><td>.598</td><td>.646</td><td>.562</td><td class="sep">.661</td><td>.638</td><td class="sep">.655</td><td class="ours sep"><b>.751</b><span class="dg">&dagger;</span></td></tr>
+      <tr class="grp"><td colspan="12">Qwen3-Omni-30B</td></tr>
+      <tr><td>MMSU</td><td class="ref">.713</td><td class="op">4.00&times;</td><td class="sep">.536</td><td>.598</td><td>.544</td><td>.547</td><td>.468</td><td class="sep">.599</td><td>.587</td><td class="sep">.588</td><td class="ours sep"><b>.617</b><span class="dg">&dagger;</span></td></tr>
+      <tr><td>DREAM</td><td class="ref">.953</td><td class="op">5.00&times;</td><td class="sep">.541</td><td>.648</td><td>.554</td><td>.696</td><td>.569</td><td class="sep">.670</td><td>.624</td><td class="sep">.675</td><td class="ours sep"><b>.795</b><span class="dg">&dagger;</span></td></tr>
+      <tr><td>RACE</td><td class="ref">.901</td><td class="op">2.86&times;</td><td class="sep">.750</td><td>.767</td><td>.734</td><td>.818</td><td>.662</td><td class="sep">.809</td><td>.821</td><td class="sep">.806</td><td class="ours sep"><b>.849</b><span class="dg">&dagger;</span></td></tr>
+      <tr class="grp"><td colspan="12">Voxtral</td></tr>
+      <tr><td>MMSU</td><td class="ref">.552</td><td class="op">5.00&times;</td><td class="sep">.410</td><td>.436</td><td>.397</td><td>.407</td><td>.381</td><td class="sep">.409</td><td>.425</td><td class="sep">.437</td><td class="ours sep"><b>.438</b><span class="dg">&dagger;</span></td></tr>
+      <tr><td>DREAM</td><td class="ref">.874</td><td class="op">2.86&times;</td><td class="sep">.737</td><td>.662</td><td>.589</td><td>.668</td><td>.608</td><td class="sep">.641</td><td>.719</td><td class="sep">.662</td><td class="ours sep"><b>.745</b><span class="dg">&dagger;</span></td></tr>
+      <tr><td>RACE</td><td class="ref">.772</td><td class="op">2.86&times;</td><td class="sep"><b>.680</b></td><td>.641</td><td>.620</td><td>.620</td><td>.546</td><td class="sep">.590</td><td>.634</td><td class="sep">.648</td><td class="ours sep">.650<span class="dg">&dagger;</span></td></tr>
+      <tr class="grp"><td colspan="12">Phi-4</td></tr>
+      <tr><td>MMSU</td><td class="ref">.539</td><td class="op">10.00&times;</td><td class="sep">.398</td><td>.428</td><td>.401</td><td>.404</td><td>.396</td><td class="sep">.403</td><td>.402</td><td class="sep"><b>.434</b></td><td class="ours sep">.417<span class="dg">&dagger;</span></td></tr>
+      <tr><td>DREAM</td><td class="ref">.819</td><td class="op">2.86&times;</td><td class="sep">.718</td><td>.658</td><td>.600</td><td>.620</td><td>.530</td><td class="sep">.673</td><td>.663</td><td class="sep"><b>.743</b></td><td class="ours sep">.708<span class="dg">&dagger;</span></td></tr>
+      <tr><td>RACE</td><td class="ref">.706</td><td class="op">4.00&times;</td><td class="sep">.599</td><td>.582</td><td>.581</td><td>.579</td><td>.528</td><td class="sep">.556</td><td>.559</td><td class="sep"><b>.628</b></td><td class="ours sep">.618<span class="dg">&dagger;</span></td></tr>
+     </tbody>
+    </table>
+   </div>
+   <p class="tcap-out">Accuracy on MMSU (5,000 items), DREAM (1,913) and AudioMarathon-RACE (820). <i>Prior only</i> is one bin-coverage cut with the prior, made before the language model and without the question. &dagger;&nbsp;Ahead of DART in a one-sided exact McNemar test, Holm-corrected over the twelve cases.</p>
+  </div>
+  <div class="rv" style="margin-top:40px;">
+   <div class="pair">
+   <div class="half">
+    <h3 class="sub" style="margin-bottom:10px;">Transcription, conservative budget (WER)</h3>
+    <div class="tscroll">
+     <table class="res compact">
+      <thead><tr><th style="min-width:118px;">Benchmark</th><th>full audio</th><th>compression</th><th class="sep">Triage</th></tr></thead>
+      <tbody>
+      <tr class="grp"><td colspan="4">Qwen2.5-Omni-3B</td></tr>
+      <tr><td>LibriSpeech</td><td class="ref">.022</td><td class="op">1.54&times;</td><td class="ours sep">.025</td></tr>
+      <tr><td>FLEURS</td><td class="ref">.054</td><td class="op">1.11&times;</td><td class="ours sep">.054</td></tr>
+      <tr><td>TEDLIUM</td><td class="ref">.048</td><td class="op">1.25&times;</td><td class="ours sep">.052</td></tr>
+      <tr class="grp"><td colspan="4">Qwen3-Omni-30B</td></tr>
+      <tr><td>LibriSpeech</td><td class="ref">.014</td><td class="op">1.54&times;</td><td class="ours sep">.019</td></tr>
+      <tr><td>FLEURS</td><td class="ref">.031</td><td class="op">1.54&times;</td><td class="ours sep">.037</td></tr>
+      <tr><td>TEDLIUM</td><td class="ref">.025</td><td class="op">1.67&times;</td><td class="ours sep">.041</td></tr>
+      <tr class="grp"><td colspan="4">Voxtral</td></tr>
+      <tr><td>LibriSpeech</td><td class="ref">.022</td><td class="op">1.54&times;</td><td class="ours sep">.094</td></tr>
+      <tr><td>FLEURS</td><td class="ref">.042</td><td class="op">1.54&times;</td><td class="ours sep">.072</td></tr>
+      <tr><td>TEDLIUM</td><td class="ref">.080</td><td class="op">1.11&times;</td><td class="ours sep">.095</td></tr>
+      <tr class="grp"><td colspan="4">Phi-4</td></tr>
+      <tr><td>LibriSpeech</td><td class="ref">.022</td><td class="op">1.54&times;</td><td class="ours sep">.060</td></tr>
+      <tr><td>FLEURS</td><td class="ref">.048</td><td class="op">1.54&times;</td><td class="ours sep">.076</td></tr>
+      <tr><td>TEDLIUM</td><td class="ref">.075</td><td class="op">1.11&times;</td><td class="ours sep">.070</td></tr>
+      </tbody>
+     </table>
+    </div>
+   </div>
+   <div class="half">
+    <h3 class="sub" style="margin-bottom:10px;">Multiple choice, conservative budget (accuracy)</h3>
+    <div class="tscroll">
+     <table class="res compact">
+      <thead><tr><th style="min-width:118px;">Benchmark</th><th>full audio</th><th>compression</th><th class="sep">Triage</th></tr></thead>
+      <tbody>
+      <tr class="grp"><td colspan="4">Qwen2.5-Omni-3B</td></tr>
+      <tr><td>MMSU</td><td class="ref">.606</td><td class="op">4.00&times;</td><td class="ours sep">.581</td></tr>
+      <tr><td>DREAM</td><td class="ref">.874</td><td class="op">5.00&times;</td><td class="ours sep">.841</td></tr>
+      <tr><td>RACE</td><td class="ref">.822</td><td class="op">5.00&times;</td><td class="ours sep">.820</td></tr>
+      <tr class="grp"><td colspan="4">Qwen3-Omni-30B</td></tr>
+      <tr><td>MMSU</td><td class="ref">.713</td><td class="op">2.22&times;</td><td class="ours sep">.684</td></tr>
+      <tr><td>DREAM</td><td class="ref">.953</td><td class="op">2.86&times;</td><td class="ours sep">.891</td></tr>
+      <tr><td>RACE</td><td class="ref">.901</td><td class="op">2.22&times;</td><td class="ours sep">.862</td></tr>
+      <tr class="grp"><td colspan="4">Voxtral</td></tr>
+      <tr><td>MMSU</td><td class="ref">.552</td><td class="op">1.54&times;</td><td class="ours sep">.537</td></tr>
+      <tr><td>DREAM</td><td class="ref">.874</td><td class="op">1.82&times;</td><td class="ours sep">.819</td></tr>
+      <tr><td>RACE</td><td class="ref">.772</td><td class="op">1.54&times;</td><td class="ours sep">.740</td></tr>
+      <tr class="grp"><td colspan="4">Phi-4</td></tr>
+      <tr><td>MMSU</td><td class="ref">.539</td><td class="op">5.00&times;</td><td class="ours sep">.459</td></tr>
+      <tr><td>DREAM</td><td class="ref">.819</td><td class="op">1.82&times;</td><td class="ours sep">.789</td></tr>
+      <tr><td>RACE</td><td class="ref">.706</td><td class="op">1.82&times;</td><td class="ours sep">.682</td></tr>
+      </tbody>
+     </table>
+    </div>
+   </div>
+   </div>
+   <p class="tcap-out">The conservative budget keeps Triage's output close to the full-audio output, so these tables
+      compare it with full audio. Accuracy falls by a median of .03, and WER rises by a median of .011.</p>
+  </div>
+  </details>
+ </div>
+</section>
+
+<section id="demo">
+ <div class="wrap">
+  <div class="shead">
+   <span class="eyebrow">Listen</span>
+   <h2>Hear what the model keeps</h2>
+   <p class="sub">Our cut and DART's on the same clip at the same budget. Click a word to seek.</p>
+  </div>
+  <div class="dtabs">
+   <div class="switch" role="tablist">
+    <button role="tab" class="on" data-pane="pane-asr" aria-selected="true">Transcription</button>
+    <button role="tab" data-pane="pane-mcq" aria-selected="false">Multiple choice</button>
+   </div>
+  </div>
+  <div class="dpane" id="pane-asr" role="tabpanel">
+    <p class="dcap">Qwen2.5-Omni-3B on LibriSpeech test-clean, keeping 50% of the audio tokens with both stages of Triage. The three clips were picked for the contrast from 40 long ones. Over all of them, the error rate is .026 with full audio, .030 with Triage and .088 with DART.<small>Audio from <a href="https://www.openslr.org/12/">LibriSpeech</a> (Panayotov et al., 2015), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, shortened here by token selection.</small></p>
+    <div class="carousel" id="asrcases"></div>
+   </div>
+  <div class="dpane" id="pane-mcq" role="tabpanel" hidden>
+    <p class="dcap">Qwen2.5-Omni-3B on AudioMarathon-RACE, keeping 35% of the audio tokens. These are single passages, not a sample.<small>Audio from <a href="https://huggingface.co/datasets/Hezep/AudioMarathon">AudioMarathon</a> (He et al., 2025), <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>, shortened here by token selection.</small></p>
+    <div class="carousel" id="mcqcases"></div>
+   </div>
+  <p class="tiny">Transcripts are machine-generated for display only.</p>
+ </div>
+</section>
+
+<section class="alt" id="cite">
+ <div class="wrap">
+  <div class="shead">
+   <span class="eyebrow">Cite</span>
+   <h2>BibTeX</h2>
+  </div>
+  <div class="bibwrap">
+   <button class="copy" id="copybib" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copy</span></button>
+   <pre class="bib">@inproceedings{triage2027,
+  title     = {Audio Token Attention Is Predictable Before the Language Model Runs},
+  author    = {Park, Kyoungjun and Li, Yunzhe and Qiu, Lili},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2027},
+  url       = {https://openreview.net/forum?id=1DvvJkCmz2}
+}</pre>
+  </div>
+ </div>
+</section>
+
+<footer>
+ <div class="wrap">
+  <a class="brand" href="#top"><img src="assets/triage_art_mark_52.png" srcset="assets/triage_art_mark_52.png 2x, assets/triage_art_mark_78.png 3x" alt="" aria-hidden="true">Triage</a>
+  <span>ICLR 2027</span>
+  <span class="sp"><a href="https://openreview.net/forum?id=1DvvJkCmz2">OpenReview</a></span>
+ </div>
+</footer>
+
+<script src="data.js"></script>
+<script>
+"use strict";
+/* ================================================================ utils === */
+const $  = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const esc = s => (s == null ? '' : String(s).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])));
+const mmss = t => { if (!isFinite(t)) return '0:00'; const m = Math.floor(t/60), s = Math.floor(t%60); return m + ':' + String(s).padStart(2,'0'); };
+const pct = x => (x == null ? '–' : (100*x).toFixed(1) + '%');
+const LET = ['A','B','C','D','E','F'];
+const RM = window.matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = () => RM.matches;
+
+const ICO = {
+  play : '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.2 10 6 2.5 10.8Z"/></svg>',
+  pause: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 1.4h2.6v9.2H2.6zM6.8 1.4h2.6v9.2H6.8z"/></svg>',
+  check: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.6 6.3 12 13 4.6"/></svg>',
+  cross: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>'
+};
+
+/* =========================================================== nav / spy === */
+(function(){
+  const nav = document.getElementById('nav');
+  const links = [...document.querySelectorAll('#navlinks a')];
+  const targets = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const onScroll = () => {
+    nav.classList.toggle('stuck', window.scrollY > 8);
+    let cur = -1, y = window.scrollY + 140;
+    targets.forEach((t, i) => { if (t.offsetTop <= y) cur = i; });
+    links.forEach((a, i) => a.classList.toggle('on', i === cur));
+  };
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+})();
+
+/* ============================================================== reveal === */
+(function(){
+  const els = [...document.querySelectorAll('.rv')];
+  if (reduced() || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), {threshold:.12, rootMargin:'0px 0px -6% 0px'});
+  els.forEach(e => io.observe(e));
+})();
+
+
+/* ================================================================ demos ===
+   Behaviour carried over from the previous page; the data it reads is
+   unchanged (data.js). Colours now follow the theme. */
+const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+const REPAINT = [];
+
+function wcol(v){
+  if (v == null || isNaN(v)) return 'transparent';
+  const a = Math.max(0, Math.min(1, v));
+  if (isDark()) return `rgba(96,140,255,${(0.05 + 0.60*a).toFixed(3)})`;
+  return `rgb(${Math.round(232-(232-43)*a)},${Math.round(240-(240-108)*a)},${Math.round(250-(250-176)*a)})`;
+}
+
+let playing = null;
+function player(title, src, kind){
+  const el = $('div', 'pl ' + (kind || ''));
+  const btn = $('button', null, ICO.play);
+  btn.setAttribute('aria-label', 'play ' + title);
+  const meta = $('div', 'pmeta');
+  meta.appendChild($('div', 'ptitle', title));
+  const bar = $('div', 'pbar'); const fill = $('div', 'pfill'); bar.appendChild(fill); meta.appendChild(bar);
+  const time = $('div', 'ptime', '0:00');
+  const au = new Audio(); au.preload = 'metadata'; au.src = src;
+  el.append(btn, meta, time);
+  au.addEventListener('loadedmetadata', () => { time.textContent = mmss(au.duration); });
+  au.addEventListener('timeupdate', () => {
+    fill.style.width = (100 * au.currentTime / (au.duration || 1)) + '%';
+    time.textContent = mmss(au.duration - au.currentTime);
+  });
+  au.addEventListener('ended', () => { btn.innerHTML = ICO.play; fill.style.width = '0%'; });
+  btn.onclick = () => {
+    if (au.paused){
+      if (playing && playing !== au) playing.pause();
+      au.play(); btn.innerHTML = ICO.pause; playing = au;
+    } else { au.pause(); btn.innerHTML = ICO.play; }
+  };
+  bar.onclick = e => { const r = bar.getBoundingClientRect(); au.currentTime = (e.clientX - r.left)/r.width * (au.duration || 0); };
+  return { el, au, btn };
+}
+
+function stripWidget(sp, sk, dur){
+  const wrap = $('div', 'strip');
+  const cv = document.createElement('canvas');
+  wrap.appendChild(cv);
+  const lab = $('div', 'striplab');
+  lab.appendChild($('span', null, '0:00'));
+  lab.appendChild($('span', null, 'height = the prior &middot; colour = how much of that slice the cut kept &middot; click to seek'));
+  lab.appendChild($('span', null, mmss(dur)));
+  wrap.appendChild(lab);
+  let head = -1, curSk = sk;
+  function draw(){
+    const dpr = window.devicePixelRatio || 1;
+    const w = cv.clientWidth || 600, h = 62;
+    cv.width = w*dpr; cv.height = h*dpr;
+    const g = cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
+    g.clearRect(0,0,w,h);
+    const dark = isDark();
+    const base = dark ? '#2c3746' : '#e4e8ee';
+    const c0 = dark ? [38,58,98] : [201,221,242];
+    const c1 = dark ? [126,162,255] : [26,74,128];
+    const n = sp.length, bw = w/n;
+    for (let i = 0; i < n; i++){
+      const hh = 6 + 50*Math.max(0.03, sp[i]);
+      const k = curSk[i];
+      g.fillStyle = base;
+      g.fillRect(i*bw, h-hh, Math.max(bw-0.35, 0.6), hh);
+      if (k > 0){
+        const t = Math.max(0, Math.min(1, k/0.8));
+        g.fillStyle = `rgb(${Math.round(c0[0]+(c1[0]-c0[0])*t)},${Math.round(c0[1]+(c1[1]-c0[1])*t)},${Math.round(c0[2]+(c1[2]-c0[2])*t)})`;
+        g.fillRect(i*bw, h-hh, Math.max(bw-0.35, 0.6), hh);
+      }
+    }
+    if (head >= 0){ g.fillStyle = dark ? 'rgba(94,201,138,.95)' : 'rgba(21,128,61,.9)'; g.fillRect(head*w, 0, 1.6, h); }
+  }
+  wrap.setHead = f => { head = f; draw(); };
+  wrap.setKeep = k => { curSk = k; draw(); };
+  wrap.redraw = draw;
+  wrap.onSeek = null;
+  cv.onclick = e => {
+    if (!wrap.onSeek) return;
+    const r = cv.getBoundingClientRect();
+    wrap.onSeek(Math.max(0, Math.min(1, (e.clientX - r.left)/r.width)));
+  };
+  requestAnimationFrame(draw);
+  window.addEventListener('resize', draw);
+  REPAINT.push(draw);
+  return wrap;
+}
+
+/* Two channels per word: BACKGROUND is importance (the prior, or the attention
+   observed at layer 2); TEXT OPACITY is what fraction of that word's audio
+   tokens survived. At these budgets the cut thins rather than deletes, so a
+   boolean "dropped" would be false almost everywhere and say nothing. */
+function transcript(words, imp, keepf, onSeek){
+  const el = $('div', 'tr');
+  let lastImp = imp, lastKf = keepf;
+  const spans = words.map(w => {
+    const s = document.createElement('span');
+    s.textContent = w.w + ' ';
+    s.title = mmss(w.t0);
+    s.onclick = () => onSeek && onSeek(w.t0);
+    el.appendChild(s);
+    return s;
+  });
+  el.paint = (imp2, kf2) => {
+    lastImp = imp2; lastKf = kf2;
+    spans.forEach((s, i) => {
+      const f = kf2 ? kf2[i] : 1;
+      const gone = (f === 0);
+      s.className = gone ? 'drop' : '';
+      const v = imp2 ? imp2[i] : null;
+      s.style.background = gone ? 'transparent' : wcol(v);
+      s.style.opacity = gone ? 1 : (0.45 + 0.55*Math.min(1, f/0.6)).toFixed(2);
+      s.style.color = (!gone && v != null && v > 0.62 && !isDark()) ? '#fff' : '';
+    });
+  };
+  el.mark = t => spans.forEach((s, i) => s.classList.toggle('now', words[i].t0 <= t && t < words[i].t1));
+  el.paint(imp, keepf);
+  REPAINT.push(() => el.paint(lastImp, lastKf));
+  return el;
+}
+
+function legendHTML(kind){
+  return (kind === 'prior' ? 'Shading = the prior' : 'Shading = attention observed at layer 2')
+    + ' <span class="nw"><span class="sw" style="background:' + wcol(.06) + '"></span>low</span>'
+    + ' <span class="nw"><span class="sw" style="background:' + wcol(1) + '"></span>high &middot;</span>'
+    + " faded = little of that word's audio survived.";
+}
+
+/* ------------------------------------------------- long-form transcription */
+(function(){
+  const host = document.getElementById('asrcases');
+  if (!host || typeof ASR_CASES === 'undefined') return;
+  ASR_CASES.forEach(c => {
+    const d = $('div', 'case');
+    d.appendChild($('h3', null, `Example ${c.label} <span class="meta">&middot; ${Math.round(c.dur)} s of a LibriSpeech recording `
+      + `&middot; ${c.N.toLocaleString()} audio tokens&nbsp;&rarr; ${c.K.toLocaleString()} kept (${c.keep_pct}%, ${c.comp}&times;)</span>`));
+    if (c.note) d.appendChild($('div', 'note', c.note));
+
+    const sw = $('div', 'switch');
+    const bOurs = $('button', 'on', 'Triage (ours)');
+    const bDart = $('button', null, 'DART');
+    sw.append(bOurs, bDart); d.appendChild(sw);
+
+    const strip = stripWidget(c.sp, c.sk, c.dur);
+    d.appendChild(strip);
+
+    const pFull = player('Full clip: everything the model normally reads', c.full);
+    const pKept = player(`Triage keeps ${c.keep_pct}% of the tokens`, c.kept, 'kept');
+    const pDart = player(`DART keeps the same ${c.keep_pct}%`, c.dart, 'dropped');
+    const row = $('div', 'players'); row.append(pFull.el, pKept.el, pDart.el);
+    d.appendChild(row);
+
+    const tr = transcript(c.words, c.prior_w, c.kf, t => { pFull.au.currentTime = t; });
+    d.appendChild(tr);
+    const leg = $('div', 'legend', legendHTML('prior')); d.appendChild(leg);
+
+    pFull.au.addEventListener('timeupdate', () => {
+      strip.setHead(pFull.au.currentTime / (pFull.au.duration || 1));
+      tr.mark(pFull.au.currentTime);
+    });
+    pFull.au.addEventListener('ended', () => strip.setHead(-1));
+    strip.onSeek = f => { pFull.au.currentTime = f * (pFull.au.duration || 0); };
+
+    bOurs.onclick = () => { bOurs.classList.add('on'); bDart.classList.remove('on');
+      strip.setKeep(c.sk); tr.paint(c.prior_w, c.kf); leg.innerHTML = legendHTML('prior'); };
+    bDart.onclick = () => { bDart.classList.add('on'); bOurs.classList.remove('on');
+      strip.setKeep(c.skd); tr.paint(c.prior_w, c.kfd || c.kf);
+      leg.innerHTML = "Shading is still the prior, and the keep pattern is DART's. "
+        + "Faded = little of that word's audio survived DART's cut."; };
+
+    const chips = $('div', 'chips');
+    const ours = c.wer_comp, base = c.wer_dart;
+    chips.append(
+      $('div', 'chip', `<span>full audio</span><b>${pct(c.wer_full)}</b>`),
+      $('div', 'chip ' + (base != null && ours <= base ? 'ours' : ''), `<span>ours &middot; ${c.keep_pct}%</span><b>${pct(ours)}</b>`),
+      $('div', 'chip ' + (base != null && base > ours ? 'base' : ''), `<span>DART &middot; ${c.keep_pct}%</span><b>${pct(base)}</b>`));
+    d.appendChild(chips);
+
+    if (c.refw && c.refw.length){
+      const rb = $('div', 'refbox');
+      rb.appendChild($('div', 'h', 'Reference for this clip, marked '
+        + '<span class="nw"><span class="sw" style="background:rgba(21,128,61,.28)"></span>only we got it</span>'
+        + ' <span class="nw"><span class="sw" style="background:rgba(176,58,46,.26)"></span>only DART did</span>'
+        + ' <span class="nw">&middot; struck = neither</span>'));
+      const line = $('div', 'refline');
+      c.refw.forEach((w, i) => {
+        const o = c.hit_ours[i], b = c.hit_dart[i];
+        const s = document.createElement('span');
+        s.textContent = w + ' ';
+        s.className = (o && !b) ? 'win' : (b && !o) ? 'loss' : (!o && !b) ? 'miss' : '';
+        line.appendChild(s);
+      });
+      rb.appendChild(line);
+      d.appendChild(rb);
+    }
+
+    const box = $('div', 'txtrow');
+    box.appendChild($('div', 'txtbox', '<div class="h"><span>Ours</span>'
+      + `<span class="wer better">WER ${pct(ours)}</span></div><div class="b">${esc(c.hyp_comp)}</div>`));
+    box.appendChild($('div', 'txtbox', '<div class="h"><span>DART</span>'
+      + `<span class="wer worse">WER ${pct(base)}</span></div><div class="b">${esc(c.hyp_dart)}</div>`));
+    d.appendChild(box);
+
+    host.appendChild(d);
+  });
+})();
+
+/* ------------------------------------------------------------ multiple choice */
+(function(){
+  const host = document.getElementById('mcqcases');
+  if (!host || typeof MCQ_CASES === 'undefined') return;
+  MCQ_CASES.forEach(c => {
+    const d = $('div', 'case');
+    d.appendChild($('h3', null, `Example ${c.label} <span class="meta">&middot; ${mmss(c.dur)} spoken passage `
+      + `&middot; ${c.N.toLocaleString()} audio tokens&nbsp;&rarr; ${c.K.toLocaleString()} kept (${c.keep_pct}%, ${c.comp}&times;)</span>`));
+    if (c.note) d.appendChild($('div', 'note', c.note));
+
+    const sw = $('div', 'switch');
+    const b1 = $('button', null, 'Stage 1');
+    const b2 = $('button', 'on', 'Stage 1 + 2');
+    const bd = $('button', null, 'DART');
+    sw.append(b1, b2, bd); d.appendChild(sw);
+
+    const qbar = $('div', 'qbar');
+    c.questions.forEach((q, i) => {
+      const b = $('button', 'qbtn' + (i === 0 ? ' active' : ''), 'Q' + (i+1));
+      b.onclick = () => { qi = i; render(); };
+      qbar.appendChild(b);
+    });
+    d.appendChild(qbar);
+    const qtext = $('div', 'qtext'); d.appendChild(qtext);
+    const opts = $('div', 'opts'); d.appendChild(opts);
+    const verd = $('div', 'verd'); d.appendChild(verd);
+
+    const strip = stripWidget(c.sp, c.questions[0].sk12, c.dur);
+    d.appendChild(strip);
+
+    const prow = $('div', 'players'); d.appendChild(prow);
+    const pFull = player('Full passage: everything the model normally reads', c.full);
+    const pKept = player('What survives the cut', c.questions[0].clip12, 'kept');
+    prow.append(pFull.el, pKept.el);
+    d.appendChild($('div', 'legend',
+      'The cut is in the token sequence, not the waveform, so the second track sounds shredded. '
+      + 'That is what the model answers from.'));
+
+    const tr = transcript(c.words, c.prior_w, c.questions[0].kf12, t => { pFull.au.currentTime = t; });
+    d.appendChild(tr);
+    const leg = $('div', 'legend', legendHTML('obs')); d.appendChild(leg);
+
+    pFull.au.addEventListener('timeupdate', () => {
+      strip.setHead(pFull.au.currentTime / (pFull.au.duration || 1));
+      tr.mark(pFull.au.currentTime);
+    });
+    pFull.au.addEventListener('ended', () => strip.setHead(-1));
+    strip.onSeek = f => { pFull.au.currentTime = f * (pFull.au.duration || 0); };
+
+    let qi = 0, st = 2;
+    b1.onclick = () => { st = 1; render(); };
+    b2.onclick = () => { st = 2; render(); };
+    bd.onclick = () => { st = 'd'; render(); };
+
+    function chip(lab, cost, pred, gold, hero){
+      const ok = pred === gold;
+      const v = $('div', 'v ' + (ok ? 'ok' : 'no') + (hero ? ' pick' : ''));
+      v.innerHTML = `<div class="vlab">${lab}</div><div class="vans">${pred}. `
+        + (ok ? 'correct ' + ICO.check : 'wrong ' + ICO.cross)
+        + `</div><div class="vcost">${cost}</div>`;
+      return v;
+    }
+
+    function render(){
+      const q = c.questions[qi];
+      [...qbar.children].forEach((b, i) => b.classList.toggle('active', i === qi));
+      b1.classList.toggle('on', st === 1); b2.classList.toggle('on', st === 2); bd.classList.toggle('on', st === 'd');
+      qtext.textContent = 'Q' + (qi+1) + '. ' + q.q;
+      opts.innerHTML = '';
+      q.options.forEach((o, i) => {
+        const L = LET[i], g = (L === q.gold);
+        let tag = '';
+        if (q.pred_s12 === L) tag += '<span class="barm ours">ours</span>';
+        if (q.pred_dart === L) tag += '<span class="barm base">DART</span>';
+        opts.appendChild($('span', 'opt' + (g ? ' gold' : ''), `${L}. ${esc(o)}` + (g ? ' &#10003;' : '') + tag));
+      });
+      verd.innerHTML = '';
+      const kcost = `${c.K.toLocaleString()} tokens · ${c.comp}×`;
+      verd.append(
+        chip('Full audio', `${c.N.toLocaleString()} tokens`, q.pred_full, q.gold, false),
+        chip('DART (baseline)', kcost, q.pred_dart, q.gold, st === 'd'),
+        chip('Stage 1', kcost, q.pred_s1, q.gold, st === 1),
+        chip('Stage 1 + 2', kcost, q.pred_s12, q.gold, st === 2));
+      if (st === 1){
+        strip.setKeep(q.sk1); tr.paint(c.prior_w, q.kf1); leg.innerHTML = legendHTML('prior'); pKept.au.src = q.clip1;
+      } else if (st === 2){
+        strip.setKeep(q.sk12); tr.paint(q.obs_w, q.kf12); leg.innerHTML = legendHTML('obs'); pKept.au.src = q.clip12;
+      } else {
+        strip.setKeep(c.skd); tr.paint(c.prior_w, c.kfd || q.kf1);
+        leg.innerHTML = "Shading is still the prior. The keep pattern is DART's, which reads no "
+          + "importance signal at all. Faded = little of that word's audio survived.";
+        pKept.au.src = c.dart;
+      }
+      pKept.el.querySelector('.ptitle').textContent =
+        (st === 1 ? 'What Stage 1 keeps' : st === 2 ? 'What Stage 1 + 2 keeps' : 'What DART keeps')
+        + `: ${c.keep_pct}% of the tokens`;
+      pKept.btn.innerHTML = ICO.play;
+    }
+    render();
+    host.appendChild(d);
+  });
+})();
+
+/* ------------------------------------------------ tabs + carousels */
+function pauseAll(){ if (playing){ playing.pause(); } document.querySelectorAll('.pl button').forEach(b => { b.innerHTML = ICO.play; }); }
+function carousel(host){
+  const slides = [...host.children];
+  if (slides.length === 0) return;
+  let cur = 0;
+  const nav = $('div', 'cnav');
+  const prev = $('button', 'arr', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>');
+  const next = $('button', 'arr', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>');
+  prev.setAttribute('aria-label', 'previous example'); next.setAttribute('aria-label', 'next example');
+  const dots = $('div', 'dots');
+  const db = slides.map((_, i) => { const b = $('button'); b.setAttribute('aria-label', 'example ' + (i+1)); b.onclick = () => go(i); dots.appendChild(b); return b; });
+  nav.append(prev, dots, next);
+  host.after(nav);
+  function go(i){
+    cur = (i + slides.length) % slides.length;
+    pauseAll();
+    slides.forEach((s, j) => s.classList.toggle('cur', j === cur));
+    db.forEach((b, j) => { b.classList.toggle('on', j === cur); b.setAttribute('aria-current', j === cur ? 'true' : 'false'); });
+    window.dispatchEvent(new Event('resize'));
+  }
+  prev.onclick = () => go(cur - 1);
+  next.onclick = () => go(cur + 1);
+  let x0 = null, y0 = null;
+  host.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
+  host.addEventListener('touchend', e => {
+    if (x0 == null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5*Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+    x0 = null;
+  }, {passive:true});
+  go(0);
+}
+['asrcases', 'mcqcases'].forEach(id => { const h = document.getElementById(id); if (h) carousel(h); });
+(function(){
+  const tabs = [...document.querySelectorAll('#demo [role="tab"]')];
+  tabs.forEach(t => t.onclick = () => {
+    pauseAll();
+    tabs.forEach(u => {
+      const on = (u === t);
+      u.classList.toggle('on', on); u.setAttribute('aria-selected', on ? 'true' : 'false');
+      document.getElementById(u.dataset.pane).hidden = !on;
+    });
+    window.dispatchEvent(new Event('resize'));
+  });
+})();
+
+/* repaint canvas + word shading when the theme flips */
+new MutationObserver(() => REPAINT.forEach(f => { try { f(); } catch(e){} }))
+  .observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+
+
+(function(){
+  const fold = (c, parts, label) => {
+    parts = parts.filter(Boolean);
+    if (!parts.length) return;
+    const d = document.createElement('details'); d.className = 'more';
+    d.innerHTML = '<summary>' + label + '</summary>';
+    parts.forEach(p => d.appendChild(p));
+    c.appendChild(d);
+  };
+  document.querySelectorAll('#asrcases .case').forEach(c =>
+    fold(c, [c.querySelector('.note'), c.querySelector('.refbox'), c.querySelector('.txtrow')], 'Compare the transcripts'));
+  document.querySelectorAll('#mcqcases .case').forEach(c =>
+    fold(c, [c.querySelector('.note')], 'What to listen for'));
+})();
+
+(function(){
+  if (typeof MCQ_CASES === 'undefined') return;
+  document.querySelectorAll('#mcqcases .case').forEach((c, i) => {
+    const qs = (MCQ_CASES[i] || {}).questions || [];
+    const k = qs.findIndex(q => q.pred_s12 === q.gold && q.pred_dart !== q.gold);
+    const bs = c.querySelectorAll('.qbtn');
+    if (k > 0 && bs[k]) bs[k].click();
+  });
+})();
+(function(){
+  const b = document.getElementById('copybib');
+  if (!b) return;
+  b.onclick = () => {
+    const t = document.querySelector('#cite pre.bib').innerText;
+    const done = () => { const s = b.querySelector('span'); s.textContent = 'Copied'; setTimeout(() => s.textContent = 'Copy', 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, done); else done();
+  };
+})();
+</script>
+</body>
+</html>
